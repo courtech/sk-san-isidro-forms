@@ -141,7 +141,7 @@ function draw() {
   $("count").textContent = `${rows.length} passer${rows.length === 1 ? "" : "s"}`;
   $("list").innerHTML = rows.length ? rows.map(r => `<div class="row"><img src="${r.photo}" alt="">
     <div class="t"><b>${esc(shown(r))}</b><span>Brgy. ${esc(r.barangay)} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
-    <span>${r.course ? esc(r.course) + " · " : ""}Sent by ${esc(r.submittedBy || "—")}${r.createdAt ? " · " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></div>
+    <span>${r.course ? esc(r.course) + " · " : ""}${r.createdAt ? "Sent " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></div>
     <div class="a"><button class="btn2" data-e="${r.id}">Fix</button><button class="btn2 r" data-d="${r.id}">Delete</button></div></div>`).join("")
     : `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`;
 }
@@ -330,7 +330,7 @@ $("print").onclick = () => print();
 const slug = r => (r.barangay + " - " + r.fullName).replace(/[^\w .-]+/g, "").trim();
 $("dlPhotos").onclick = async () => { for (const r of rows) { const a = document.createElement("a"); a.href = r.photo; a.download = slug(r) + ".jpg"; a.click(); await new Promise(z => setTimeout(z, 400)); } };
 $("dlCsv").onclick = () => {
-  const cols = ["fullName","title","barangay","exam","course","rank","submittedBy"];
+  const cols = ["fullName","title","barangay","exam","course","rank"];
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
   const csv = [cols.join(","), ...rows.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "PRC Passers 2026.csv"; a.click();

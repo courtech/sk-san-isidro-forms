@@ -69,7 +69,6 @@
   <label class="drop" for="photo"><span class="ph" id="ph"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></span><img id="prev" alt="" hidden><span><b id="photoT">Choose a photo</b><span>JPG or PNG from your phone or computer</span></span></label>
   <input type="file" id="photo" accept="image/*" hidden></div>
 
- <div class="f"><label for="submittedBy">Your name</label><small>SK Chairperson or the person sending this</small><input class="in" id="submittedBy" maxlength="80" autocomplete="name"></div>
 
  <div class="f"><label class="ck"><input type="checkbox" id="consent"><span>The passer agreed to share this name and photo with the SK Federation of San Isidro for the Certificate of Recognition and the recognition at the December 31 event.</span></label></div>
 
@@ -108,7 +107,7 @@ function shrink(file, max, q) { return new Promise((ok, no) => { const img = new
   img.onerror = no; img.src = u; }); }
 $("form").addEventListener("submit", async e => {
   e.preventDefault(); const v = id => $(id).value.trim().replace(/\s+/g, " ");
-  const d = { fullName: v("fullName"), title: v("title"), barangay: brgy, exam: v("exam"), course: v("course"), rank: v("rank"), photo, submittedBy: v("submittedBy"), consent: $("consent").checked };
+  const d = { fullName: v("fullName"), title: v("title"), barangay: brgy, exam: v("exam"), course: v("course"), rank: v("rank"), photo, submittedBy: "", consent: $("consent").checked };
   const miss = [d.fullName.length < 3 && "full name", !d.barangay && "barangay", d.exam.length < 3 && "licensure examination", !d.photo && "photo", !d.consent && "the agreement checkbox"].filter(Boolean);
   if (miss.length) { $("err").textContent = "Please add: " + miss.join(", ") + "."; return; }
   $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "Sending…";
