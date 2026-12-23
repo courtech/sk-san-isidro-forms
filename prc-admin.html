@@ -93,13 +93,13 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
  <div id="out" class="msg">Loading…</div>
 
  <div id="listView" hidden>
-  <div class="bar"><button class="btn2 p" id="showCerts">Make certificates</button><button class="btn2" id="dlPhotos">Download photos</button><button class="btn2" id="dlCsv">Download list (CSV)</button><span class="count" id="count"></span><button class="btn2" id="out2">Sign out</button></div>
+  <div class="bar"><button class="btn2 p" id="showCerts">All certificates</button><button class="btn2" id="dlPhotos">Download photos</button><button class="btn2" id="dlCsv">Download list (CSV)</button><span class="count" id="count"></span><button class="btn2" id="out2">Sign out</button></div>
   <div class="brgyf" id="brgyf" role="group" aria-label="Show barangay"></div>
   <div class="list" id="list"></div>
  </div>
 
  <div id="certs">
-  <div class="bar"><button class="btn2" id="back">← Back to list</button><button class="btn2 p" id="print">Print / Save as PDF</button><span class="count">Print on A4, landscape. In the print window, turn on "Background graphics".</span></div>
+  <div class="bar"><button class="btn2" id="back">← Back to list</button><button class="btn2 p" id="print">Print / Save as PDF</button><b id="certWho"></b><span class="count">Print on A4, landscape. In the print window, turn on "Background graphics".</span></div>
   <div class="tools">
    <div class="r"><b>Your e-signature</b><span id="sigMe"></span><label class="btn2" for="fMe">Choose image</label><input type="file" id="fMe" accept="image/*" hidden><button class="btn2" data-clr="sigMe">Remove</button></div>
    <div class="r"><b>Mayor's e-signature</b><span id="sigMayor"></span><label class="btn2" for="fMayor">Choose image</label><input type="file" id="fMayor" accept="image/*" hidden><button class="btn2" data-clr="sigMayor">Remove</button></div>
@@ -161,12 +161,13 @@ function draw() {
   $("list").innerHTML = v.length ? v.map(r => `${pick === "All" && r.barangay !== last ? `<div class="gh">${esc(last = r.barangay)}</div>` : ""}<div class="row"><img src="${r.photo}" alt="">
     <div class="t"><b>${esc(shown(r))}</b><span>Brgy. ${esc(r.barangay)} · ${CATS[cat(r)]}${r.category ? "" : " (not set)"} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
     <span>${[r.course && esc(r.course), r.createdAt && "Sent " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ")}</span></div>
-    <div class="a"><button class="btn2" data-e="${r.id}">Fix</button><button class="btn2 r" data-d="${r.id}">Delete</button></div></div>`).join("")
+    <div class="a"><button class="btn2 p" data-cert="${r.id}">Certificate</button><button class="btn2" data-e="${r.id}">Fix</button><button class="btn2 r" data-d="${r.id}">Delete</button></div></div>`).join("")
     : `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`;
 }
 $("brgyf").onclick = e => { const b = e.target.closest("button")?.dataset.b; if (b) { pick = b; draw(); } };
 $("list").onclick = async e => {
-  const ed = e.target.dataset.e, de = e.target.dataset.d;
+  const ed = e.target.dataset.e, de = e.target.dataset.d, ce = e.target.dataset.cert;
+  if (ce) return openCerts(ce);
   if (de) { const r = rows.find(x => x.id === de); if (confirm(`Delete ${shown(r)}? This cannot be undone.`)) await deleteDoc(doc(db, "prcPassers2026", de)); }
   if (ed) { editing = rows.find(x => x.id === ed); ["fullName","title","exam","course","rank"].forEach(k => $("e_" + k).value = editing[k] || ""); eCat = cat(editing); drawCats(); $("dlg").showModal(); }
 };
@@ -329,22 +330,32 @@ async function autoCut(photo) {
   x.putImageData(d, 0, 0);
   return measure(c.toDataURL("image/png"));
 }
+// which certificates are open: one person, or everyone in the barangay filter
+let only = null;
+const certRows = () => only ? rows.filter(r => r.id === only) : view();
+// a short fingerprint of the photo, so a saved cut-out is reused until the photo itself changes (fixing the name or exam does not redo it)
+const fp = s => { let h = 2166136261; for (let i = 0; i < s.length; i += 7) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + s.length.toString(36); };
 async function prepare() {
-  const todo = view().filter(r => !cut.has(r.id));
+  const todo = certRows().filter(r => !cut.has(r.id));
   for (let i = 0; i < todo.length; i++) {
     const r = todo[i];
-    $("prog").hidden = false; $("prog").textContent = `Removing photo backgrounds… ${i + 1} of ${todo.length}${!seg ? " (the first one takes a while)" : ""}`;
+    $("prog").hidden = false; $("prog").textContent = "Loading…";
     try {
       const mine = await kget("own_" + r.id);
-      if (mine) { own.add(r.id); cut.set(r.id, await measure(mine)); }
-      else cut.set(r.id, await autoCut(r.photo));
+      if (mine) { own.add(r.id); cut.set(r.id, await measure(mine)); continue; }
+      const key = "cut_" + r.id + "_" + fp(r.photo), saved = await kget(key).catch(() => null);
+      if (saved) { cut.set(r.id, saved); continue; }
+      $("prog").textContent = `Removing photo backgrounds… ${i + 1} of ${todo.length}${!seg ? " (the first one takes a while)" : ""}`;
+      const m = await autoCut(r.photo); cut.set(r.id, m); if (m) await kset(key, m).catch(() => {});
     } catch (e) { console.error(e); cut.set(r.id, null); }
   }
   $("prog").hidden = true;
 }
 function renderCerts() {
   if ($("certs").style.display !== "block") return;
-  $("certList").innerHTML = view().map(cert).join(""); fit();
+  const list = certRows();
+  $("certWho").textContent = only && list[0] ? shown(list[0]) : `${pick === "All" ? "All barangays" : pick} · ${list.length} certificate${list.length === 1 ? "" : "s"}`;
+  $("certList").innerHTML = list.map(cert).join(""); fit();
   document.fonts.ready.then(() => Promise.all([...document.querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(placeAll);
 }
 $("certList").onchange = async e => {
@@ -358,10 +369,11 @@ $("certList").onclick = async e => {
   await kdel("own_" + id); own.delete(id); cut.delete(id); await prepare(); renderCerts();
 };
 function fit() { const w = Math.min(1100, document.querySelector("main").clientWidth); document.documentElement.style.setProperty("--z", (w / 1123).toFixed(3)); }
-$("showCerts").onclick = async () => { if (!view().length) return alert("No passers yet.");
+$("showCerts").onclick = () => openCerts(null);
+async function openCerts(id) { only = id; if (!certRows().length) return alert("No passers yet.");
   for (const k of ["sigMe", "sigMayor"]) { const v = await kget(k).catch(() => null); if (v) sigs[k] = v; }
   showSigs(); $("listView").hidden = true; $("certs").style.display = "block"; $("certList").innerHTML = ""; scrollTo(0, 0);
-  await prepare(); renderCerts(); };
+  await prepare(); renderCerts(); }
 addEventListener("resize", () => { fit(); });
 $("back").onclick = () => { $("certs").style.display = "none"; $("listView").hidden = false; };
 $("print").onclick = () => print();
