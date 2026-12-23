@@ -415,15 +415,32 @@ document.querySelector(".tools").onclick = async e => { const k = e.target.datas
 async function measure(src) {
   const im = await loadImg(src), c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
   const x = c.getContext("2d"); x.drawImage(im, 0, 0);
-  const W = c.width, H = c.height, p = x.getImageData(0, 0, W, H).data, A = (X, Y) => p[(Y * W + X) * 4 + 3];
-  let x0 = W, x1 = 0, y0 = H;
-  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (A(X, Y) > 128) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; }
+  const W = c.width, H = c.height, id = x.getImageData(0, 0, W, H), p = id.data, A = (X, Y) => p[(Y * W + X) * 4 + 3];
+  // keep only the person (the biggest shape); drop leftover bits of the old background
+  const s = 4, gw = Math.ceil(W / s), gh = Math.ceil(H / s), lab = new Int32Array(gw * gh).fill(-1);
+  const on = (gx, gy) => A(Math.min(W - 1, gx * s + 2), Math.min(H - 1, gy * s + 2)) > 128;
+  let best = -1, bestN = 0, n0 = 0;
+  for (let i = 0; i < gw * gh; i++) {
+    if (lab[i] >= 0 || !on(i % gw, i / gw | 0)) continue;
+    const st = [i]; lab[i] = n0; let cnt = 0;
+    while (st.length) { const j = st.pop(), gx = j % gw, gy = j / gw | 0; cnt++;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const nx = gx + dx, ny = gy + dy, k = ny * gw + nx;
+        if (nx >= 0 && ny >= 0 && nx < gw && ny < gh && lab[k] < 0 && on(nx, ny)) { lab[k] = n0; st.push(k); } } }
+    if (cnt > bestN) { bestN = cnt; best = n0; } n0++;
+  }
+  if (best < 0) return null;
+  const near = (gx, gy) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = gx + dx, ny = gy + dy; if (nx >= 0 && ny >= 0 && nx < gw && ny < gh && lab[ny * gw + nx] === best) return true; } return false; };
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const i = (Y * W + X) * 4 + 3; if (p[i] && !near(X / s | 0, Y / s | 0)) p[i] = 0; }
+  x.putImageData(id, 0, 0);
+  // trim to the person: top of the head down to the lowest part of the body
+  let x0 = W, x1 = 0, y0 = H, y1 = 0;
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (A(X, Y) > 128) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; y1 = Y; }
   if (y0 >= H) return null;
-  const w = x1 - x0 + 1, h = H - y0, o = document.createElement("canvas"); o.width = w; o.height = h;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, o = document.createElement("canvas"); o.width = w; o.height = h;
   o.getContext("2d").drawImage(c, x0, y0, w, h, 0, 0, w, h);
   let sum = 0, n = 0;
   for (let Y = y0 + (h * .05 | 0); Y < y0 + h * .2; Y += 2) { let l = -1, r = -1; for (let X = x0; X <= x1; X++) if (A(X, Y) > 128) { if (l < 0) l = X; r = X; } if (l >= 0) { sum += (l + r) / 2 - x0; n++; } }
-  let edge = 1; for (let Y = y0; Y < H; Y++) if (A(x1, Y) > 128) { edge = (Y - y0) / h; break; }
+  let edge = 1; for (let Y = y0; Y <= y1; Y++) if (A(x1, Y) > 128) { edge = (Y - y0) / h; break; }
   return { url: o.toDataURL("image/png"), head: 0, cx: n ? sum / n / w : .5, ratio: w / h, edge };
 }
 let seg = null;
@@ -449,7 +466,7 @@ async function prepare() {
     try {
       const mine = await kget("own_" + r.id);
       if (mine) { own.add(r.id); cut.set(r.id, await measure(mine)); continue; }
-      const key = "cut_" + r.id + "_" + fp(r.photo), saved = await kget(key).catch(() => null);
+      const key = "cut2_" + r.id + "_" + fp(r.photo), saved = await kget(key).catch(() => null);
       if (saved) { cut.set(r.id, saved); continue; }
       $("prog").textContent = `Removing photo backgrounds… ${i + 1} of ${todo.length}${!seg ? " (the first one takes a while)" : ""}`;
       const m = await autoCut(r.photo); cut.set(r.id, m); if (m) await kset(key, m).catch(() => {});
