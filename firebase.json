@@ -1,2 +1,1 @@
-{"hosting":{"site":"skforms","public":".","ignore":["firebase.json",".firebaserc",".gitignore",".vercel/**","**/.*","**/~$*"],"cleanUrls":false,
- "headers":[{"source":"**/*.@(html|js|css)","headers":[{"key":"Cache-Control","value":"no-cache"}]}]}}
+{"hosting":{"site":"skforms","public":".","ignore":["firebase.json",".firebaserc",".gitignore",".vercel/**","**/.*","**/~$*","firestore.rules"],"cleanUrls":false,"headers":[{"source":"**/*.@(html|js|css)","headers":[{"key":"Cache-Control","value":"no-cache"}]}]},"firestore":{"rules":"firestore.rules"}}

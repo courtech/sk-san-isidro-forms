@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 PRC Passers · SK Federation of San Isidro</title>
+<meta name="description" content="Send the name and photo of a 2026 PRC licensure examination passer for the Certificate of Recognition.">
+<meta property="og:title" content="2026 PRC Passers · Certificate of Recognition">
+<meta property="og:description" content="Send the name and photo of a 2026 PRC passer from San Isidro, Leyte, on or before December 28, 2026.">
+<meta property="og:image" content="img/sk-fed.png">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/sk-fed.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=202612231200">
+<style>
+.form{max-width:640px;margin:0 auto 64px}
+.f{margin:0 0 22px}
+.f>label,.f>.lbl{display:block;font-weight:600;font-size:15px;margin:0 0 6px;color:var(--ink)}
+.f small{display:block;color:var(--muted);font-size:13px;margin:-2px 0 8px;line-height:1.45}
+.req{color:var(--red)}
+.in{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.in:focus,.chip:focus-visible,.drop:focus-visible,.go:focus-visible,.ck input:focus-visible{outline:3px solid #f7c41b;outline-offset:2px;border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:inherit;font-size:13.5px;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.brgys{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.brgys .chip{border-radius:10px;padding:10px 8px;text-align:center}
+.drop{display:flex;align-items:center;gap:16px;border:2px dashed #b9c4dc;border-radius:14px;padding:16px;background:#fff;cursor:pointer}
+.drop img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#eef2fb;flex:none}
+.drop .ph{width:84px;height:84px;border-radius:50%;background:#eef2fb;display:grid;place-items:center;color:var(--blue);flex:none}
+.drop b{display:block;color:var(--blue)}.drop span{font-size:13px;color:var(--muted)}
+.ck{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.5;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.ck input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.go{width:100%;font:inherit;font-weight:700;font-size:17px;padding:15px;border:0;border-radius:12px;background:var(--blue);color:#fff;cursor:pointer;white-space:nowrap}
+.go:disabled{opacity:.6;cursor:wait}
+.err{color:var(--red);font-size:14px;margin:10px 0 0;min-height:1em}
+.done{display:none;text-align:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:36px 22px}
+.done h2{font-family:Sora,sans-serif;color:var(--blue-d);margin:10px 0 8px}
+.done p{color:var(--muted);margin:0 0 20px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:#e7f6ec;color:#1b8a4a;display:grid;place-items:center;margin:0 auto}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap"><a class="brand" href="index.html"><img src="img/sk-fed.png" alt=""><div><b>SK Forms & Templates</b><span>SK Federation · San Isidro, Leyte</span></div></a></div></header>
+<div class="stripe"></div>
+<main class="wrap">
+<div class="page-head form" style="margin-bottom:24px"><h1>2026 PRC Passers</h1>
+<p>Send the name and photo of each <b>2026 PRC licensure examination passer</b> from your barangay. Each passer will receive a <b>Certificate of Recognition</b> on stage at <i>Bida Kabataan 2027: Talents &amp; Triumphs</i>, December 31, 2026, Maisayaw Grounds.</p>
+<div class="tip"><b>Deadline: December 28, 2026.</b> One form per passer. Please check the spelling of the name: it will be printed exactly as typed.</div></div>
+
+<form class="form" id="form" novalidate>
+ <div class="f"><label for="fullName">Full name <span class="req">*</span></label><small>As it should appear on the certificate, e.g. Arabella D. Casia</small><input class="in" id="fullName" maxlength="80" autocomplete="off" required></div>
+
+ <div class="f"><label for="title">Title after the name</label><small>Tap one or type it. Leave blank if none.</small><input class="in" id="title" maxlength="20" autocomplete="off" placeholder="e.g. LPT">
+  <div class="chips" data-for="title"><button type="button" class="chip">LPT</button><button type="button" class="chip">RN</button><button type="button" class="chip">RCrim</button><button type="button" class="chip">Engr.</button><button type="button" class="chip">RAgr</button><button type="button" class="chip">CPA</button><button type="button" class="chip">RMT</button><button type="button" class="chip">RSW</button></div></div>
+
+ <div class="f"><span class="lbl" id="brgyL">Barangay <span class="req">*</span></span><div class="brgys" id="brgys" role="radiogroup" aria-labelledby="brgyL"></div></div>
+
+ <div class="f"><label for="exam">Licensure examination passed <span class="req">*</span></label><small>Tap one or type the full name of the exam.</small><input class="in" id="exam" maxlength="150" autocomplete="off">
+  <div class="chips" data-for="exam"><button type="button" class="chip">Licensure Examination for Professional Teachers (Elementary Level)</button><button type="button" class="chip">Licensure Examination for Professional Teachers (Secondary Level)</button><button type="button" class="chip">Nurse Licensure Examination</button><button type="button" class="chip">Criminologist Licensure Examination</button><button type="button" class="chip">Civil Engineer Licensure Examination</button><button type="button" class="chip">Agriculturist Licensure Examination</button></div></div>
+
+ <div class="f"><label for="course">Course</label><input class="in" id="course" maxlength="120" autocomplete="off" placeholder="e.g. BS Elementary Education"></div>
+
+ <div class="f"><label for="rank">Rank, if a topnotcher</label><input class="in" id="rank" maxlength="40" autocomplete="off" placeholder="e.g. Top 8"></div>
+
+ <div class="f"><span class="lbl">Photo <span class="req">*</span></span><small>A clear formal or graduation photo, face in the middle.</small>
+  <label class="drop" for="photo"><span class="ph" id="ph"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></span><img id="prev" alt="" hidden><span><b id="photoT">Choose a photo</b><span>JPG or PNG from your phone or computer</span></span></label>
+  <input type="file" id="photo" accept="image/*" hidden></div>
+
+ <div class="f"><label for="submittedBy">Your name</label><small>SK Chairperson or the person sending this</small><input class="in" id="submittedBy" maxlength="80" autocomplete="name"></div>
+
+ <div class="f"><label class="ck"><input type="checkbox" id="consent"><span>The passer agreed to share this name and photo with the SK Federation of San Isidro for the Certificate of Recognition and the recognition at the December 31 event.</span></label></div>
+
+ <button class="go" id="go" type="submit">Send</button>
+ <p class="err" id="err" role="alert"></p>
+</form>
+
+<div class="done form" id="done"><div class="ok"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><h2>Sent. Thank you!</h2><p id="doneT">We received it.</p><button class="go" id="again" type="button">Send another passer</button></div>
+</main>
+<footer>SK Federation of San Isidro, Leyte · The name and photo are used only for the certificate and the December 31 recognition.<span class="credit">© 2026 · Developed by <b>Courtech</b></span></footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyBPbnN_CJnvGhpH9gZ6273q3V51TgDvl6Y",authDomain:"sksanisidro.firebaseapp.com",projectId:"sksanisidro",appId:"1:529105902541:web:c83b945cf593c860c4c284"});
+const db = getFirestore(app);
+const B = ["Banat-e","Basud","Bawod","Biasong","Bunacan","Busay","Cabungaan","Capinahan","Crossing","Daja Daku","Daja Diot","Hacienda Maria","Linao","Matungao","Paril","San Jose","San Miguel","Taglawigan","Tinago"];
+const $ = id => document.getElementById(id);
+let brgy = "", photo = "";
+$("brgys").innerHTML = B.map(b => `<button type="button" class="chip" role="radio" aria-pressed="false" aria-checked="false">${b}</button>`).join("");
+$("brgys").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return;
+  brgy = c.textContent; [...$("brgys").children].forEach(x => { const on = x === c; x.setAttribute("aria-pressed", on); x.setAttribute("aria-checked", on); }); });
+document.querySelectorAll(".chips[data-for]").forEach(g => g.addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return; $(g.dataset.for).value = c.textContent; }));
+$("photo").addEventListener("change", async () => {
+  const f = $("photo").files[0]; if (!f) return;
+  $("photoT").textContent = "Preparing photo…";
+  try { photo = await shrink(f, 900, 0.82); if (photo.length > 690000) photo = await shrink(f, 700, 0.72);
+    $("prev").src = photo; $("prev").hidden = false; $("ph").hidden = true; $("photoT").textContent = "Change photo";
+  } catch { photo = ""; $("photoT").textContent = "That photo could not be opened. Try another one."; }
+});
+function shrink(file, max, q) { return new Promise((ok, no) => { const img = new Image(); const u = URL.createObjectURL(file);
+  img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas");
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); const x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", q)); };
+  img.onerror = no; img.src = u; }); }
+$("form").addEventListener("submit", async e => {
+  e.preventDefault(); const v = id => $(id).value.trim().replace(/\s+/g, " ");
+  const d = { fullName: v("fullName"), title: v("title"), barangay: brgy, exam: v("exam"), course: v("course"), rank: v("rank"), photo, submittedBy: v("submittedBy"), consent: $("consent").checked };
+  const miss = [d.fullName.length < 3 && "full name", !d.barangay && "barangay", d.exam.length < 3 && "licensure examination", !d.photo && "photo", !d.consent && "the agreement checkbox"].filter(Boolean);
+  if (miss.length) { $("err").textContent = "Please add: " + miss.join(", ") + "."; return; }
+  $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "Sending…";
+  try { await addDoc(collection(db, "prcPassers2026"), { ...d, createdAt: serverTimestamp() });
+    $("doneT").textContent = `${d.fullName}${d.title ? ", " + d.title : ""} of Barangay ${d.barangay} is on the list.`;
+    $("form").style.display = "none"; $("done").style.display = "block"; scrollTo(0, 0);
+  } catch (x) { $("err").textContent = "It did not send. Check your internet and try again."; console.error(x); }
+  $("go").disabled = false; $("go").textContent = "Send";
+});
+$("again").addEventListener("click", () => { $("form").reset(); brgy = ""; photo = ""; [...$("brgys").children].forEach(x => { x.setAttribute("aria-pressed", false); x.setAttribute("aria-checked", false); });
+  $("prev").hidden = true; $("ph").hidden = false; $("photoT").textContent = "Choose a photo"; $("done").style.display = "none"; $("form").style.display = "block"; scrollTo(0, 0); });
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRC Passers · Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="img/sk-fed.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css?v=202612231200">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px}
+.btn2{font:inherit;font-weight:600;font-size:14.5px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn2.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn2.r{color:var(--red)}
+.btn2:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
+.count{color:var(--muted);font-size:14px;margin-left:auto}
+.list{display:grid;gap:12px;margin-bottom:40px}
+.row{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.row img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}
+.row .t{flex:1;min-width:0}.row b{display:block}.row span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45}
+.row .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.msg{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+dialog{border:0;border-radius:16px;padding:22px;width:min(520px,92vw)}
+dialog::backdrop{background:rgba(17,26,51,.45)}
+dialog label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+dialog input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px}
+dialog .bar{margin:18px 0 0;justify-content:flex-end}
+#certs{display:none}
+.cwrap{margin:0 auto 18px;width:fit-content;box-shadow:0 6px 24px rgba(20,27,45,.15);zoom:var(--z,.6)}
+/* ---------- certificate (same design as make_certs.py) ---------- */
+.page{width:297mm;height:210mm;position:relative;overflow:hidden;background:#fffdf7;color:#0b1640;font-family:"Avenir Next",Inter,Arial,sans-serif}
+.page .band{position:absolute;left:0;top:0;bottom:0;width:84mm;background:linear-gradient(160deg,#16265e 0%,#0b1640 70%)}
+.page .band:after{content:'';position:absolute;right:0;top:0;bottom:0;width:2.2mm;background:linear-gradient(#f6dc8e,#c9a14a,#f6dc8e)}
+.page .frame{position:absolute;left:90mm;top:6mm;right:6mm;bottom:6mm;border:.6mm solid #c9a14a}
+.page .frame:after{content:'';position:absolute;inset:1.6mm;border:.25mm solid #e2c477}
+.page .photo{position:absolute;left:14mm;top:34mm;width:56mm;height:56mm;border-radius:50%;padding:1.6mm;background:linear-gradient(135deg,#f6dc8e,#b8892f,#f6dc8e)}
+.page .photo div{width:100%;height:100%;border-radius:50%;background:#22357a center/cover no-repeat}
+.page .bl{position:absolute;left:0;width:84mm;text-align:center;color:#fff}
+.page .bl.k{top:98mm;font-size:3.1mm;letter-spacing:.9mm;color:#f1dc9c;font-weight:600}
+.page .bl.y{top:104mm;font-family:Didot,"Playfair Display",serif;font-size:15mm;line-height:1}
+.page .bl.b{top:124mm;font-size:3.4mm;color:#c9d2f0;letter-spacing:.3mm}
+.page .bl.ev{bottom:16mm;font-size:2.8mm;letter-spacing:.5mm;color:#9fa9cc;line-height:1.6}
+.page .bl.ev b{display:block;color:#f1dc9c;font-family:Didot,"Playfair Display",serif;font-style:italic;font-weight:400;font-size:4.6mm;letter-spacing:0}
+.page .main{position:absolute;left:96mm;right:12mm;top:14mm;bottom:12mm;text-align:center}
+.page .logos{display:flex;justify-content:center;gap:5mm}.page .logos img{width:17mm;height:17mm}
+.page .hdr{font-size:3.1mm;letter-spacing:.35mm;line-height:1.5;margin-top:2mm;color:#3a4670}
+.page .hdr b{font-size:3.4mm;letter-spacing:.5mm;color:#0b1640}
+.page h1{font-family:Didot,"Playfair Display",serif;font-weight:400;font-size:13mm;letter-spacing:1.6mm;margin:6mm 0 0;color:#0b1640;line-height:1}
+.page .sub{font-size:3.4mm;letter-spacing:2.6mm;color:#b08a36;font-weight:600;margin-top:2.4mm}
+.page .to{font-family:Didot,"Playfair Display",serif;font-style:italic;font-size:5.4mm;margin-top:9mm;color:#3a4670}
+.page .name{font-family:Didot,"Playfair Display",serif;font-weight:700;font-size:var(--ns,12mm);margin-top:2mm;line-height:1.1;white-space:nowrap}
+.page .rule{width:120mm;height:.5mm;margin:2.5mm auto 0;background:linear-gradient(90deg,transparent,#c9a14a 20%,#c9a14a 80%,transparent)}
+.page .txt{font-size:4.2mm;line-height:1.65;margin:7mm auto 0;width:162mm;color:#1d2850}
+.page .given{font-size:3.6mm;line-height:1.55;margin:6mm auto 0;width:160mm;color:#3a4670}
+.page .sigs{position:absolute;left:0;right:0;bottom:8mm;display:flex;justify-content:space-around}
+.page .sig{width:72mm;text-align:center}.page .sig .ln{border-top:.3mm solid #0b1640;margin-bottom:1.4mm}
+.page .sig b{font-size:3.5mm;letter-spacing:.2mm;display:block}.page .sig span{font-size:3mm;color:#3a4670}
+@media print{
+ @page{size:297mm 210mm;margin:0}
+ body>*:not(main),main>*:not(#certs),#certs>.bar{display:none!important}
+ main{padding:0!important;max-width:none!important;margin:0!important}
+ .cwrap{zoom:1;box-shadow:none;margin:0;break-after:page}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap"><a class="brand" href="index.html"><img src="img/sk-fed.png" alt=""><div><b>PRC Passers · Admin</b><span>Bida Kabataan 2027 · Certificates</span></div></a></div></header>
+<div class="stripe"></div>
+<main class="wrap" style="padding-top:24px">
+ <div id="out" class="msg">Loading…</div>
+
+ <div id="listView" hidden>
+  <div class="bar"><button class="btn2 p" id="showCerts">Make certificates</button><button class="btn2" id="dlPhotos">Download photos</button><button class="btn2" id="dlCsv">Download list (CSV)</button><span class="count" id="count"></span><button class="btn2" id="out2">Sign out</button></div>
+  <div class="list" id="list"></div>
+ </div>
+
+ <div id="certs">
+  <div class="bar"><button class="btn2" id="back">← Back to list</button><button class="btn2 p" id="print">Print / Save as PDF</button><span class="count">Print on A4, landscape. In the print window, turn on "Background graphics".</span></div>
+  <div id="certList"></div>
+ </div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="ef">
+ <h3 style="margin:0;font-family:Sora">Fix details</h3>
+ <label for="e_fullName">Full name</label><input id="e_fullName" maxlength="80">
+ <label for="e_title">Title</label><input id="e_title" maxlength="20">
+ <label for="e_exam">Licensure examination</label><input id="e_exam" maxlength="150">
+ <label for="e_course">Course</label><input id="e_course" maxlength="120">
+ <label for="e_rank">Rank</label><input id="e_rank" maxlength="40">
+ <div class="bar"><button class="btn2" value="cancel" formnovalidate>Cancel</button><button class="btn2 p" value="save">Save</button></div>
+</form></dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+const app = initializeApp({apiKey:"AIzaSyBPbnN_CJnvGhpH9gZ6273q3V51TgDvl6Y",authDomain:"sksanisidro.firebaseapp.com",projectId:"sksanisidro",appId:"1:529105902541:web:c83b945cf593c860c4c284"});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rows = [], unsub = null, editing = null;
+
+function signInView(note = "") {
+  $("listView").hidden = true; $("certs").style.display = "none"; $("out").hidden = false;
+  $("out").innerHTML = `${note ? `<p>${note}</p>` : ""}<p>Sign in with your Google account to see the passers and make the certificates.</p><button class="btn2 p" id="si">Sign in with Google</button>`;
+  $("si").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => signInView("Sign-in did not work: " + esc(e.code || e.message)));
+}
+onAuthStateChanged(auth, u => {
+  if (unsub) { unsub(); unsub = null; }
+  if (!u) return signInView();
+  $("out").hidden = true; $("listView").hidden = false;
+  unsub = onSnapshot(collection(db, "prcPassers2026"), s => {
+    rows = s.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => a.barangay.localeCompare(b.barangay) || a.fullName.localeCompare(b.fullName));
+    draw();
+  }, e => { if (e.code === "permission-denied") { const m = u.email; signOut(auth); signInView(`${esc(m)} is not allowed to view this page.`); } else { $("out").hidden = false; $("out").textContent = "Could not load: " + e.code; } });
+});
+$("out2").onclick = () => signOut(auth);
+
+function shown(r) { return r.fullName + (r.title ? ", " + r.title : ""); }
+function draw() {
+  $("count").textContent = `${rows.length} passer${rows.length === 1 ? "" : "s"}`;
+  $("list").innerHTML = rows.length ? rows.map(r => `<div class="row"><img src="${r.photo}" alt="">
+    <div class="t"><b>${esc(shown(r))}</b><span>Brgy. ${esc(r.barangay)} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
+    <span>${r.course ? esc(r.course) + " · " : ""}Sent by ${esc(r.submittedBy || "—")}${r.createdAt ? " · " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></div>
+    <div class="a"><button class="btn2" data-e="${r.id}">Fix</button><button class="btn2 r" data-d="${r.id}">Delete</button></div></div>`).join("")
+    : `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`;
+}
+$("list").onclick = async e => {
+  const ed = e.target.dataset.e, de = e.target.dataset.d;
+  if (de) { const r = rows.find(x => x.id === de); if (confirm(`Delete ${shown(r)}? This cannot be undone.`)) await deleteDoc(doc(db, "prcPassers2026", de)); }
+  if (ed) { editing = rows.find(x => x.id === ed); ["fullName","title","exam","course","rank"].forEach(k => $("e_" + k).value = editing[k] || ""); $("dlg").showModal(); }
+};
+$("dlg").addEventListener("close", async () => {
+  if ($("dlg").returnValue !== "save" || !editing) return;
+  const v = id => $(id).value.trim().replace(/\s+/g, " ");
+  try { await updateDoc(doc(db, "prcPassers2026", editing.id), { fullName: v("e_fullName"), title: v("e_title"), exam: v("e_exam"), course: v("e_course"), rank: v("e_rank") }); }
+  catch (x) { alert("Not saved. Check the lengths (name 3–80, exam 3–150)."); }
+  editing = null;
+});
+
+function rankText(r) { const m = (r || "").match(/\d+/); return r ? (m ? "Top " + m[0] : r) : ""; }
+function cert(r) {
+  const nm = shown(r), ns = nm.length <= 26 ? "12mm" : nm.length <= 34 ? "10mm" : "8.4mm", rk = rankText(r.rank);
+  return `<div class="cwrap"><div class="page"><div class="band"></div>
+  <div class="photo"><div style="background-image:url('${r.photo}')"></div></div>
+  <div class="bl k">2026 PRC PASSER</div><div class="bl y">${esc(rk || "2026")}</div><div class="bl b">Barangay ${esc(r.barangay)}</div>
+  <div class="bl ev"><b>Bida Kabataan&nbsp;2027</b>TALENTS &amp; TRIUMPHS<br>DECEMBER 31, 2026</div>
+  <div class="frame"></div>
+  <div class="main"><div class="logos"><img src="img/municipal.png" alt=""><img src="img/sk-fed.png" alt=""></div>
+   <div class="hdr">Republic of the Philippines · Province of Leyte · Municipality of San Isidro<br><b>SANGGUNIANG KABATAAN MUNICIPAL FEDERATION</b></div>
+   <h1>CERTIFICATE</h1><div class="sub">OF RECOGNITION</div><div class="to">is proudly given to</div>
+   <div class="name" style="--ns:${ns}">${esc(nm)}</div><div class="rule"></div>
+   <div class="txt">for successfully passing the <b>${esc(r.exam)}</b>${rk ? `, placing <b>${esc(rk)}</b> in the nation` : ""}${r.course ? `, graduate of ${esc(r.course)}` : ""}. Your hard work and determination bring honor to Barangay ${esc(r.barangay)} and to the Municipality of San Isidro, and inspire every young San Isidronon to dream bigger.</div>
+   <div class="given">Given this 31st day of December 2026 during <i>Bida Kabataan 2027: Talents &amp; Triumphs</i> at the Maisayaw Grounds, San Isidro, Leyte.</div>
+   <div class="sigs"><div class="sig"><div class="ln"></div><b>HON. COURTNEY I. VIOLA</b><span>SK Federation President</span></div>
+   <div class="sig"><div class="ln"></div><b>HON. REMEDIO B. VELOSO</b><span>Municipal Mayor</span></div></div></div></div></div>`;
+}
+function fit() { const w = Math.min(1100, document.querySelector("main").clientWidth); document.documentElement.style.setProperty("--z", (w / 1123).toFixed(3)); }
+$("showCerts").onclick = () => { if (!rows.length) return alert("No passers yet.");
+  $("certList").innerHTML = rows.map(cert).join(""); fit(); $("listView").hidden = true; $("certs").style.display = "block"; scrollTo(0, 0); };
+addEventListener("resize", fit);
+$("back").onclick = () => { $("certs").style.display = "none"; $("listView").hidden = false; };
+$("print").onclick = () => print();
+const slug = r => (r.barangay + " - " + r.fullName).replace(/[^\w .-]+/g, "").trim();
+$("dlPhotos").onclick = async () => { for (const r of rows) { const a = document.createElement("a"); a.href = r.photo; a.download = slug(r) + ".jpg"; a.click(); await new Promise(z => setTimeout(z, 400)); } };
+$("dlCsv").onclick = () => {
+  const cols = ["fullName","title","barangay","exam","course","rank","submittedBy"];
+  const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const csv = [cols.join(","), ...rows.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "PRC Passers 2026.csv"; a.click();
+};
+</script>
+</body>
+</html>
