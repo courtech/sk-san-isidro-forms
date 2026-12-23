@@ -69,6 +69,7 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
 .cp .rule{width:100mm;height:.3mm;margin:3mm auto 0;background:linear-gradient(90deg,transparent,#d6b05c 15%,#d6b05c 85%,transparent)}
 .cp .txt{text-wrap:balance;font-size:3.9mm;line-height:1.65;margin:6mm auto 0;width:136mm;color:#d9d3c2}
 .cp .txt b{color:#f3d98f;font-weight:600}
+.cp .txt .p2{display:block;margin-top:2.4mm}
 .cp .given{text-wrap:balance;font-size:3.3mm;line-height:1.6;margin:5mm auto 0;width:132mm;color:#a9a493}
 .cp .given i{color:#e6cf8f}
 .cp .sigs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:0 4mm}
@@ -80,7 +81,7 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
  @page{size:297mm 210mm;margin:0}
  body>*:not(main),main>*:not(#certs),#certs>.bar{display:none!important}
  main{padding:0!important;max-width:none!important;margin:0!important}
- #certs>.tools,.cbar{display:none!important}
+ #certs>.tools,#brgyf2,.cbar{display:none!important}
  .cwrap{zoom:1;box-shadow:none;margin:0;break-after:page}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -99,7 +100,8 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
  </div>
 
  <div id="certs">
-  <div class="bar"><button class="btn2" id="back">← Back to list</button><button class="btn2 p" id="print">Print / Save as PDF</button><b id="certWho"></b><span class="count">Print on A4, landscape. In the print window, turn on "Background graphics".</span></div>
+  <div class="bar"><button class="btn2" id="back">← Back to list</button><button class="btn2 p" id="dlAll">Download PDF</button><button class="btn2" id="print">Print</button><b id="certWho"></b><span class="count">Print on A4, landscape. In the print window, turn on "Background graphics".</span></div>
+  <div class="brgyf" id="brgyf2" role="group" aria-label="Show barangay"></div>
   <div class="tools">
    <div class="r"><b>Your e-signature</b><span id="sigMe"></span><label class="btn2" for="fMe">Choose image</label><input type="file" id="fMe" accept="image/*" hidden><button class="btn2" data-clr="sigMe">Remove</button></div>
    <div class="r"><b>Mayor's e-signature</b><span id="sigMayor"></span><label class="btn2" for="fMayor">Choose image</label><input type="file" id="fMayor" accept="image/*" hidden><button class="btn2" data-clr="sigMayor">Remove</button></div>
@@ -216,8 +218,8 @@ function profession(r) {
 const WAVES = `<svg class="shape" viewBox="0 0 297 210" preserveAspectRatio="none"><defs><linearGradient id="gm" x1="0" y1="0" x2="120" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a6420"/><stop offset=".25" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#b8892f"/><stop offset=".75" stop-color="#fff1c2"/><stop offset="1" stop-color="#9a7128"/></linearGradient><linearGradient id="gm2" x1="120" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a6420"/><stop offset=".25" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#b8892f"/><stop offset=".75" stop-color="#fff1c2"/><stop offset="1" stop-color="#9a7128"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b2e35"/><stop offset=".5" stop-color="#17191e"/><stop offset="1" stop-color="#2b2e35"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="butt" fill="none"><path d="M 86.00 -10.00 L 61.85 21.39 Q 46.00 42.00 62.44 62.15 L 89.04 94.75 Q 108.00 118.00 93.60 144.32 L 50.00 224.00 L -20 222 L -20 -10 Z" fill="url(#gm2)" stroke="none"/><path d="M 65.00 -10.00 L 40.85 21.39 Q 25.00 42.00 41.44 62.15 L 68.04 94.75 Q 87.00 118.00 72.60 144.32 L 29.00 224.00" stroke="url(#dk)" stroke-width="26"/><path d="M 83.00 -10.00 L 58.85 21.39 Q 43.00 42.00 59.44 62.15 L 86.04 94.75 Q 105.00 118.00 90.60 144.32 L 47.00 224.00" stroke="#f1ece2" stroke-width="1"/><path d="M 92.00 -10.00 L 67.85 21.39 Q 52.00 42.00 68.44 62.15 L 95.04 94.75 Q 114.00 118.00 99.60 144.32 L 56.00 224.00" stroke="url(#gm)" stroke-width="12"/><path d="M 101.00 -10.00 L 76.85 21.39 Q 61.00 42.00 77.44 62.15 L 104.04 94.75 Q 123.00 118.00 108.60 144.32 L 65.00 224.00" stroke="#121418" stroke-width="6"/><path d="M 107.00 -10.00 L 82.85 21.39 Q 67.00 42.00 83.44 62.15 L 110.04 94.75 Q 129.00 118.00 114.60 144.32 L 71.00 224.00" stroke="#f1ece2" stroke-width="3.2"/></g></svg>`;
 function cert(r) {
   const rk = rankText(r.rank), c = cut.get(r.id) || {};
-  return `<div class="cbar"><label class="btn2" for="own_${r.id}">Use my own cut-out</label><input type="file" id="own_${r.id}" data-own="${r.id}" accept="image/png" hidden>${own.has(r.id) ? `<button class="btn2" data-unown="${r.id}">Use automatic cut-out</button>` : ""}</div>
-  <div class="cwrap"><div class="cp">${WAVES}
+  return `<div class="cbar"><button class="btn2 p" data-dl="${r.id}">Download PDF</button><label class="btn2" for="own_${r.id}">Use my own cut-out</label><input type="file" id="own_${r.id}" data-own="${r.id}" accept="image/png" hidden>${own.has(r.id) ? `<button class="btn2" data-unown="${r.id}">Use automatic cut-out</button>` : ""}</div>
+  <div class="cwrap"><div class="cp" data-id="${r.id}">${WAVES}
   <img class="person" src="${c.url || r.photo}" data-head="${c.head ?? 0}" data-cx="${c.cx ?? .5}" data-ratio="${c.ratio ?? .8}" data-edge="${c.edge ?? 1}" data-keep=".9" alt="">
   <img class="seal" src="img/cert/seal-${cat(r)}-2026.png" alt="">
   <div class="main">
@@ -229,8 +231,8 @@ function cert(r) {
    <div class="name gold">${nameHtml(r)}</div>
    <div class="title">${esc(profession(r))}</div>
    <div class="rule"></div>
-   <div class="txt">for successfully passing the <b>${esc(r.exam)}</b>${rk ? `, placing <b>${esc(rk)}</b> in the nation` : ""}${r.course ? `, graduate of ${esc(r.course)}` : ""}. Your hard work brings honor to Barangay ${esc(r.barangay)} and to the Municipality of San Isidro, and inspires every young San Isidronon to dream bigger.</div>
-   <div class="given">Given this 31st day of December 2026 during <i>Bida Kabataan 2027: Talents &amp; Triumphs</i> at the Maisayaw Grounds, San Isidro, Leyte.</div>
+   <div class="txt">for successfully passing the <b>${esc(r.exam)}</b>${rk ? `, placing <b>${esc(rk)}</b> in the nation` : ""}${r.course ? `, graduate of ${esc(r.course)}` : ""}.<span class="p2">Your hard work brings honor to Barangay ${esc(r.barangay)} and to the Municipality of San Isidro, and inspires every young San Isidrohanon to dream bigger.</span></div>
+   <div class="given">Given this 31st day of December 2026, during <i>Bida Kabataan 2027: Talents &amp; Triumphs</i>, held at the Maisayaw Grounds, San Isidro, Leyte.</div>
    <div class="sigs">
     <div class="sig">${sigs.sigMe ? `<img class="esig" src="${sigs.sigMe}" alt="">` : ""}<b>HON. COURTNEY I. VIOLA</b><span>SK Federation President</span></div>
     <div class="sig">${sigs.sigMayor ? `<img class="esig" src="${sigs.sigMayor}" alt="">` : ""}<b>HON. REMEDIO B. VELOSO</b><span>Municipal Mayor</span></div>
@@ -355,6 +357,9 @@ function renderCerts() {
   if ($("certs").style.display !== "block") return;
   const list = certRows();
   $("certWho").textContent = only && list[0] ? shown(list[0]) : `${pick === "All" ? "All barangays" : pick} · ${list.length} certificate${list.length === 1 ? "" : "s"}`;
+  $("dlAll").textContent = list.length > 1 ? `Download all ${list.length} as PDF` : "Download PDF";
+  const by = {}; rows.forEach(r => by[r.barangay] = (by[r.barangay] || 0) + 1);
+  $("brgyf2").innerHTML = [["All", rows.length], ...Object.entries(by)].map(([b, n]) => `<button type="button" data-b="${esc(b)}" aria-pressed="${!only && b === pick}">${b === "All" ? "All barangays" : esc(b)}<i>${n}</i></button>`).join("");
   $("certList").innerHTML = list.map(cert).join(""); fit();
   document.fonts.ready.then(() => Promise.all([...document.querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(placeAll);
 }
@@ -364,7 +369,9 @@ $("certList").onchange = async e => {
   if (!m) return alert("That image has no transparent background. Use a PNG cut-out.");
   await kset("own_" + id, url); own.add(id); cut.set(id, m); renderCerts();
 };
+$("brgyf2").onclick = async e => { const b = e.target.closest("button")?.dataset.b; if (!b) return; pick = b; draw(); only = null; await prepare(); renderCerts(); };
 $("certList").onclick = async e => {
+  const dl = e.target.dataset.dl; if (dl) { const r = rows.find(x => x.id === dl); return savePdf([dl], slug(r) + " - Certificate.pdf"); }
   const id = e.target.dataset.unown; if (!id) return;
   await kdel("own_" + id); own.delete(id); cut.delete(id); await prepare(); renderCerts();
 };
@@ -377,7 +384,29 @@ async function openCerts(id) { only = id; if (!certRows().length) return alert("
 addEventListener("resize", () => { fit(); });
 $("back").onclick = () => { $("certs").style.display = "none"; $("listView").hidden = false; };
 $("print").onclick = () => print();
-const slug = r => (r.barangay + " - " + r.fullName).replace(/[^\w .-]+/g, "").trim();
+/* ---- download as PDF: each certificate becomes one A4 landscape page (about 300 dpi), made here in the browser ---- */
+let libs = null;
+const loadLibs = () => libs ||= Promise.all([import("https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/+esm"), import("https://cdn.jsdelivr.net/npm/jspdf@2.5.2/+esm")]).catch(x => { libs = null; throw x; });
+async function savePdf(ids, name) {
+  const btns = document.querySelectorAll("#dlAll,[data-dl]"); btns.forEach(b => b.disabled = true);
+  $("prog").hidden = false;
+  try {
+    $("prog").textContent = "Making the PDF…";
+    const [h2i, { jsPDF }] = await loadLibs(); await document.fonts.ready;
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+    for (let i = 0; i < ids.length; i++) {
+      $("prog").textContent = `Making the PDF… ${i + 1} of ${ids.length}`;
+      const el = document.querySelector(`.cp[data-id="${ids[i]}"]`);
+      const jpg = await h2i.toJpeg(el, { quality: 0.92, pixelRatio: 3508 / 1123, width: 1123, height: 794, skipFonts: true, backgroundColor: "#16181d" });
+      if (i) pdf.addPage(); pdf.addImage(jpg, "JPEG", 0, 0, 297, 210, undefined, "FAST");
+    }
+    pdf.save(name);
+  } catch (x) { console.error(x); alert("The PDF could not be made. Check your internet and try again, or use Print."); }
+  $("prog").hidden = true; btns.forEach(b => b.disabled = false);
+}
+$("dlAll").onclick = () => { const list = certRows(); if (!list.length) return;
+  savePdf(list.map(r => r.id), only ? slug(list[0]) + " - Certificate.pdf" : `Certificates - ${pick === "All" ? "All barangays" : pick}.pdf`); };
+const slug = r => (r.barangay + " - " + properName(r.fullName)).replace(/[^\w .-]+/g, "").trim();
 $("dlPhotos").onclick = async () => { for (const r of view()) { const a = document.createElement("a"); a.href = r.photo; a.download = slug(r) + ".jpg"; a.click(); await new Promise(z => setTimeout(z, 400)); } };
 $("dlCsv").onclick = () => {
   const cols = ["fullName","title","category","barangay","exam","course","rank"];
