@@ -18,6 +18,12 @@
 .btn2:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
 .count{color:var(--muted);font-size:14px;margin-left:auto}
 .list{display:grid;gap:12px;margin-bottom:40px}
+.brgyf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.brgyf button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.brgyf button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.brgyf button:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
+.brgyf i{font-style:normal;opacity:.7;margin-left:5px}
+.gh{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 -4px}
 .row{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px}
 .row img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}
 .row .t{flex:1;min-width:0}.row b{display:block}.row span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45}
@@ -84,6 +90,7 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
 
  <div id="listView" hidden>
   <div class="bar"><button class="btn2 p" id="showCerts">Make certificates</button><button class="btn2" id="dlPhotos">Download photos</button><button class="btn2" id="dlCsv">Download list (CSV)</button><span class="count" id="count"></span><button class="btn2" id="out2">Sign out</button></div>
+  <div class="brgyf" id="brgyf" role="group" aria-label="Show barangay"></div>
   <div class="list" id="list"></div>
  </div>
 
@@ -117,7 +124,8 @@ const app = initializeApp({apiKey:"AIzaSyBPbnN_CJnvGhpH9gZ6273q3V51TgDvl6Y",auth
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let rows = [], unsub = null, editing = null;
+let rows = [], unsub = null, editing = null, pick = "All";
+const view = () => pick === "All" ? rows : rows.filter(r => r.barangay === pick);
 
 function signInView(note = "") {
   $("listView").hidden = true; $("certs").style.display = "none"; $("out").hidden = false;
@@ -138,13 +146,20 @@ $("out2").onclick = () => signOut(auth);
 
 function shown(r) { return r.fullName + (r.title ? ", " + r.title : ""); }
 function draw() {
-  $("count").textContent = `${rows.length} passer${rows.length === 1 ? "" : "s"}`;
-  $("list").innerHTML = rows.length ? rows.map(r => `<div class="row"><img src="${r.photo}" alt="">
+  const by = {}; rows.forEach(r => by[r.barangay] = (by[r.barangay] || 0) + 1);
+  if (pick !== "All" && !by[pick]) pick = "All";
+  $("brgyf").hidden = !rows.length;
+  $("brgyf").innerHTML = [["All", rows.length], ...Object.entries(by)].map(([b, n]) => `<button type="button" data-b="${esc(b)}" aria-pressed="${b === pick}">${b === "All" ? "All barangays" : esc(b)}<i>${n}</i></button>`).join("");
+  const v = view(), plural = n => `${n} passer${n === 1 ? "" : "s"}`;
+  $("count").textContent = pick === "All" ? plural(rows.length) : `${plural(v.length)} in ${pick}`;
+  let last = "";
+  $("list").innerHTML = v.length ? v.map(r => `${pick === "All" && r.barangay !== last ? `<div class="gh">${esc(last = r.barangay)}</div>` : ""}<div class="row"><img src="${r.photo}" alt="">
     <div class="t"><b>${esc(shown(r))}</b><span>Brgy. ${esc(r.barangay)} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
-    <span>${r.course ? esc(r.course) + " · " : ""}${r.createdAt ? "Sent " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span></div>
+    <span>${[r.course && esc(r.course), r.createdAt && "Sent " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ")}</span></div>
     <div class="a"><button class="btn2" data-e="${r.id}">Fix</button><button class="btn2 r" data-d="${r.id}">Delete</button></div></div>`).join("")
     : `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`;
 }
+$("brgyf").onclick = e => { const b = e.target.closest("button")?.dataset.b; if (b) { pick = b; draw(); } };
 $("list").onclick = async e => {
   const ed = e.target.dataset.e, de = e.target.dataset.d;
   if (de) { const r = rows.find(x => x.id === de); if (confirm(`Delete ${shown(r)}? This cannot be undone.`)) await deleteDoc(doc(db, "prcPassers2026", de)); }
@@ -292,7 +307,7 @@ async function autoCut(photo) {
   return measure(c.toDataURL("image/png"));
 }
 async function prepare() {
-  const todo = rows.filter(r => !cut.has(r.id));
+  const todo = view().filter(r => !cut.has(r.id));
   for (let i = 0; i < todo.length; i++) {
     const r = todo[i];
     $("prog").hidden = false; $("prog").textContent = `Removing photo backgrounds… ${i + 1} of ${todo.length}${!seg ? " (the first one takes a while)" : ""}`;
@@ -306,7 +321,7 @@ async function prepare() {
 }
 function renderCerts() {
   if ($("certs").style.display !== "block") return;
-  $("certList").innerHTML = rows.map(cert).join(""); fit();
+  $("certList").innerHTML = view().map(cert).join(""); fit();
   document.fonts.ready.then(() => Promise.all([...document.querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(placeAll);
 }
 $("certList").onchange = async e => {
@@ -320,7 +335,7 @@ $("certList").onclick = async e => {
   await kdel("own_" + id); own.delete(id); cut.delete(id); await prepare(); renderCerts();
 };
 function fit() { const w = Math.min(1100, document.querySelector("main").clientWidth); document.documentElement.style.setProperty("--z", (w / 1123).toFixed(3)); }
-$("showCerts").onclick = async () => { if (!rows.length) return alert("No passers yet.");
+$("showCerts").onclick = async () => { if (!view().length) return alert("No passers yet.");
   for (const k of ["sigMe", "sigMayor"]) { const v = await kget(k).catch(() => null); if (v) sigs[k] = v; }
   showSigs(); $("listView").hidden = true; $("certs").style.display = "block"; $("certList").innerHTML = ""; scrollTo(0, 0);
   await prepare(); renderCerts(); };
@@ -328,12 +343,12 @@ addEventListener("resize", () => { fit(); });
 $("back").onclick = () => { $("certs").style.display = "none"; $("listView").hidden = false; };
 $("print").onclick = () => print();
 const slug = r => (r.barangay + " - " + r.fullName).replace(/[^\w .-]+/g, "").trim();
-$("dlPhotos").onclick = async () => { for (const r of rows) { const a = document.createElement("a"); a.href = r.photo; a.download = slug(r) + ".jpg"; a.click(); await new Promise(z => setTimeout(z, 400)); } };
+$("dlPhotos").onclick = async () => { for (const r of view()) { const a = document.createElement("a"); a.href = r.photo; a.download = slug(r) + ".jpg"; a.click(); await new Promise(z => setTimeout(z, 400)); } };
 $("dlCsv").onclick = () => {
   const cols = ["fullName","title","barangay","exam","course","rank"];
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const csv = [cols.join(","), ...rows.map(r => cols.map(c => q(r[c])).join(","))].join("\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "PRC Passers 2026.csv"; a.click();
+  const csv = [cols.join(","), ...view().map(r => cols.map(c => q(r[c])).join(","))].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = `PRC Passers 2026${pick === "All" ? "" : " - " + pick}.csv`; a.click();
 };
 </script>
 </body>
