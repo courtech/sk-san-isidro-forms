@@ -124,6 +124,16 @@ $("photo").addEventListener("change", async () => {
   } catch { photo = ""; $("photoT").textContent = "That photo could not be opened. Try a JPG photo or a screenshot of it."; }
   $("photo").disabled = false;
 });
+// Fixes names typed in ALL CAPS or all small letters ("ANGIE D. SALUDAGA" → "Angie D. Saludaga"). Names typed in mixed case are kept as typed.
+function properName(s) {
+  s = (s || "").trim().replace(/\s+/g, " ");
+  if (!s || (s !== s.toUpperCase() && s !== s.toLowerCase())) return s;
+  return s.toLowerCase().split(" ").map(w => {
+    if (/^(ii|iii|iv|vi)$/.test(w)) return w.toUpperCase();
+    if (w === "y") return w;
+    return w.replace(/(^|[-'’.])([a-zñ])/g, (m, a, b) => a + b.toUpperCase());
+  }).join(" ");
+}
 // Makes the photo small (about 100–300 KB) before sending. Decoding runs off the main thread where the phone supports it.
 async function decode(file) {
   if (self.createImageBitmap) { try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch {} }
@@ -143,7 +153,7 @@ async function shrink(file) {
 }
 $("form").addEventListener("submit", async e => {
   e.preventDefault(); const v = id => $(id).value.trim().replace(/\s+/g, " ");
-  const d = { fullName: v("fullName"), title: v("title"), barangay: brgy, exam: v("exam"), course: v("course"), rank: v("rank"), photo, submittedBy: "", category: cat, consent: $("consent").checked };
+  const d = { fullName: properName(v("fullName")), title: v("title"), barangay: brgy, exam: v("exam"), course: v("course"), rank: v("rank"), photo, submittedBy: "", category: cat, consent: $("consent").checked };
   const miss = [d.fullName.length < 3 && "full name", !d.category && "type of exam", !d.barangay && "barangay", d.exam.length < 3 && "examination passed", !d.photo && "photo", !d.consent && "the agreement checkbox"].filter(Boolean);
   if (miss.length) { $("err").textContent = "Please add: " + miss.join(", ") + "."; return; }
   $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "Sending…";

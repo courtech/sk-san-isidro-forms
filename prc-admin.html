@@ -149,7 +149,7 @@ onAuthStateChanged(auth, u => {
 });
 $("out2").onclick = () => signOut(auth);
 
-function shown(r) { return r.fullName + (r.title ? ", " + r.title : ""); }
+function shown(r) { return properName(r.fullName) + (r.title ? ", " + r.title : ""); }
 function draw() {
   const by = {}; rows.forEach(r => by[r.barangay] = (by[r.barangay] || 0) + 1);
   if (pick !== "All" && !by[pick]) pick = "All";
@@ -189,8 +189,18 @@ const key = t => (t || "").toLowerCase().replace(/[^a-z]/g, "");
 const CATS = { prc: "PRC board", bar: "Bar", csc: "CSC", napolcom: "NAPOLCOM", marina: "MARINA", caap: "CAAP" };
 const LINE = { bar: "BAR EXAMINATION PASSER", csc: "CIVIL SERVICE ELIGIBLE", napolcom: "NAPOLCOM EXAMINATION PASSER", marina: "MARINA LICENSURE EXAMINATION PASSER", caap: "CAAP LICENSURE EXAMINATION PASSER" };
 const cat = r => CATS[r.category] ? r.category : "prc";
+// Fixes names typed in ALL CAPS or all small letters ("ANGIE D. SALUDAGA" → "Angie D. Saludaga"). Names typed in mixed case are kept as typed.
+function properName(s) {
+  s = (s || "").trim().replace(/\s+/g, " ");
+  if (!s || (s !== s.toUpperCase() && s !== s.toLowerCase())) return s;
+  return s.toLowerCase().split(" ").map(w => {
+    if (/^(ii|iii|iv|vi)$/.test(w)) return w.toUpperCase();
+    if (w === "y") return w;
+    return w.replace(/(^|[-'’.])([a-zñ])/g, (m, a, b) => a + b.toUpperCase());
+  }).join(" ");
+}
 function nameHtml(r) {
-  const t = (r.title || "").trim(), n = esc(r.fullName);
+  const t = (r.title || "").trim(), n = esc(properName(r.fullName));
   if (!t) return n;
   const tt = `<span class="pt">${esc(t)}</span>`;
   return PREFIX.includes(key(t)) ? `${tt} ${n}` : `${n}<span class="pt">,</span> ${tt}`;
