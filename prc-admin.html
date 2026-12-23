@@ -23,7 +23,45 @@
 .brgyf button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .brgyf button:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
 .brgyf i{font-style:normal;opacity:.7;margin-left:5px}
-.gh{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:10px 0 -4px}
+.gh{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 -2px}
+.gh i{font-style:normal;font-weight:600;opacity:.7;margin-left:6px}
+.gh .pv{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;padding:5px 11px;border-radius:8px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+.gh .pv:hover{background:var(--blue);color:#fff}
+.gh .pv svg{width:16px;height:16px}
+.topbar .wrap{flex-wrap:wrap;height:auto;min-height:64px;padding-top:10px;padding-bottom:10px;row-gap:10px}
+.hd{margin-left:auto;display:flex;gap:8px;align-items:center;flex:1 1 320px;max-width:460px}
+.hd[hidden]{display:none}
+@media(max-width:640px){.hd{max-width:none;flex-basis:100%}}
+.srch{position:relative;flex:1}
+.srch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted);pointer-events:none}
+.srch input{width:100%;font:inherit;font-size:14.5px;padding:9px 12px 9px 38px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.srch input:focus{outline:3px solid #f7c41b;outline-offset:1px;background:#fff}
+.ib{display:inline-flex;align-items:center;gap:7px}
+.ib svg{width:18px;height:18px;flex:none}
+.ib.on{border-color:var(--blue);color:var(--blue)}
+.sq{padding:10px 12px}
+.pop{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;min-width:220px;z-index:30}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;font:inherit;font-size:14.5px;font-weight:500;padding:9px 10px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.menu button:hover,.menu button:focus-visible{background:var(--bg);outline:none}
+.menu button svg{width:18px;height:18px;color:var(--muted);flex:none}
+.menu button i{font-style:normal;color:var(--muted);margin-left:auto;font-size:13px}
+.menu .ck{width:18px;height:18px;border:1.5px solid #c9cfdb;border-radius:5px;display:grid;place-items:center;flex:none}
+.menu .ck svg{width:13px;height:13px;color:#fff;opacity:0}
+.menu [aria-checked=true] .ck{background:var(--blue);border-color:var(--blue)}
+.menu [aria-checked=true] .ck svg{opacity:1}
+.menu small{display:block;padding:6px 10px 4px;color:var(--muted);font-size:12.5px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.prow{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}
+.prow .brgyf{flex:1;margin:0}
+.ic{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink);cursor:pointer;padding:0}
+.ic svg{width:19px;height:19px}
+.ic:hover{border-color:var(--blue);color:var(--blue)}
+.ic.r{color:var(--red)}.ic.r:hover{border-color:var(--red)}
+.ic:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
+.so{text-align:center;margin:-16px 0 40px}
+@media(max-width:560px){.row{flex-wrap:wrap;align-items:flex-start}.row img{width:52px;height:52px}.row .t{flex:1 1 calc(100% - 70px)}.row .a{width:100%;padding-top:10px;border-top:1px solid var(--line)}}
+.lnk{font:inherit;font-size:14px;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer}
 .row{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px}
 .row img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none}
 .row .t{flex:1;min-width:0}.row b{display:block}.row span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45}
@@ -88,15 +126,25 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><a class="brand" href="index.html"><img src="img/sk-fed.png" alt=""><div><b>Exam Passers · Admin</b><span>Bida Kabataan 2027 · Certificates</span></div></a></div></header>
+<header class="topbar"><div class="wrap"><a class="brand" href="index.html"><img src="img/sk-fed.png" alt=""><div><b>Exam Passers · Admin</b><span>Bida Kabataan 2027 · Certificates</span></div></a>
+ <div class="hd" id="hd" hidden>
+  <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Search name, exam, course" aria-label="Search passers" autocomplete="off"></label>
+  <div class="pop"><button class="btn2 ib" id="fBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span id="fLbl">Filter</span></button><div class="menu" id="fMenu" role="menu" hidden></div></div>
+ </div></div></header>
 <div class="stripe"></div>
 <main class="wrap" style="padding-top:24px">
  <div id="out" class="msg">Loading…</div>
 
  <div id="listView" hidden>
-  <div class="bar"><button class="btn2 p" id="showCerts">All certificates</button><button class="btn2" id="dlPhotos">Download photos</button><button class="btn2" id="dlCsv">Download list (CSV)</button><span class="count" id="count"></span><button class="btn2" id="out2">Sign out</button></div>
-  <div class="brgyf" id="brgyf" role="group" aria-label="Show barangay"></div>
+  <div class="prow"><div class="brgyf" id="brgyf" role="group" aria-label="Show barangay"></div>
+   <div class="pop"><button class="btn2 ib sq" id="dBtn" aria-haspopup="true" aria-expanded="false" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></button>
+    <div class="menu" id="dMenu" role="menu" hidden><small id="dN"></small>
+     <button role="menuitem" id="dlPhotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 8"/></svg>All photos</button>
+     <button role="menuitem" id="dlPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Certificates (PDF)</button>
+     <button role="menuitem" id="dlCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>List (CSV)</button>
+    </div></div></div>
   <div class="list" id="list"></div>
+  <p class="so"><button class="lnk" id="out2">Sign out</button></p>
  </div>
 
  <div id="certs">
@@ -131,18 +179,24 @@ const app = initializeApp({apiKey:"AIzaSyBPbnN_CJnvGhpH9gZ6273q3V51TgDvl6Y",auth
 const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let rows = [], unsub = null, editing = null, pick = "All";
-const view = () => pick === "All" ? rows : rows.filter(r => r.barangay === pick);
+let rows = [], unsub = null, editing = null, pick = "All", q = "", exams = new Set();
+const match = r => (!exams.size || exams.has(cat(r))) && (!q || [properName(r.fullName), r.title, r.exam, r.course, r.barangay, r.rank].join(" ").toLowerCase().includes(q));
+const view = () => rows.filter(r => match(r) && (pick === "All" || r.barangay === pick));
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = { eye: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  pen: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  bin: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  tick: svg('<path d="m5 12 5 5 9-10"/>') };
 
 function signInView(note = "") {
-  $("listView").hidden = true; $("certs").style.display = "none"; $("out").hidden = false;
+  $("listView").hidden = true; $("hd").hidden = true; $("certs").style.display = "none"; $("out").hidden = false;
   $("out").innerHTML = `${note ? `<p>${note}</p>` : ""}<p>Sign in with your Google account to see the passers and make the certificates.</p><button class="btn2 p" id="si">Sign in with Google</button>`;
   $("si").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => signInView("Sign-in did not work: " + esc(e.code || e.message)));
 }
 onAuthStateChanged(auth, u => {
   if (unsub) { unsub(); unsub = null; }
   if (!u) return signInView();
-  $("out").hidden = true; $("listView").hidden = false;
+  $("out").hidden = true; $("listView").hidden = false; $("hd").hidden = false;
   unsub = onSnapshot(collection(db, "prcPassers2026"), s => {
     rows = s.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => a.barangay.localeCompare(b.barangay) || a.fullName.localeCompare(b.fullName));
@@ -153,22 +207,42 @@ $("out2").onclick = () => signOut(auth);
 
 function shown(r) { return properName(r.fullName) + (r.title ? ", " + r.title : ""); }
 function draw() {
-  const by = {}; rows.forEach(r => by[r.barangay] = (by[r.barangay] || 0) + 1);
-  if (pick !== "All" && !by[pick]) pick = "All";
-  $("brgyf").hidden = !rows.length;
-  $("brgyf").innerHTML = [["All", rows.length], ...Object.entries(by)].map(([b, n]) => `<button type="button" data-b="${esc(b)}" aria-pressed="${b === pick}">${b === "All" ? "All barangays" : esc(b)}<i>${n}</i></button>`).join("");
-  const v = view(), plural = n => `${n} passer${n === 1 ? "" : "s"}`;
-  $("count").textContent = pick === "All" ? plural(rows.length) : `${plural(v.length)} in ${pick}`;
+  const by = {}, base = rows.filter(match);
+  rows.forEach(r => by[r.barangay] = 0); base.forEach(r => by[r.barangay]++);
+  if (pick !== "All" && !(pick in by)) pick = "All";
+  $("brgyf").innerHTML = [["All", base.length], ...Object.entries(by)].map(([b, n]) => `<button type="button" data-b="${esc(b)}" aria-pressed="${b === pick}">${b === "All" ? "All barangays" : esc(b)}<i>${n}</i></button>`).join("");
+  const v = view(), plural = n => `${n} passer${n === 1 ? "" : "s"}`, per = {};
+  v.forEach(r => per[r.barangay] = (per[r.barangay] || 0) + 1);
+  $("dN").textContent = `${plural(v.length)} shown`;
   let last = "";
-  $("list").innerHTML = v.length ? v.map(r => `${pick === "All" && r.barangay !== last ? `<div class="gh">${esc(last = r.barangay)}</div>` : ""}<div class="row"><img src="${r.photo}" alt="">
-    <div class="t"><b>${esc(shown(r))}</b><span>Brgy. ${esc(r.barangay)} · ${CATS[cat(r)]}${r.category ? "" : " (not set)"} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
+  $("list").innerHTML = !rows.length ? `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`
+    : !v.length ? `<div class="msg">No one matches your search or filter. <button class="lnk" data-clear="1">Show everyone</button></div>`
+    : v.map(r => `${r.barangay !== last ? `<div class="gh"><span>${esc(last = r.barangay)}<i>${per[r.barangay]}</i></span><button type="button" class="pv" data-pv="${esc(r.barangay)}">${IC.eye}Preview</button></div>` : ""}<div class="row"><img src="${r.photo}" alt="">
+    <div class="t"><b>${esc(shown(r))}</b><span>${CATS[cat(r)]}${r.category ? "" : " (not set)"} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
     <span>${[r.course && esc(r.course), r.createdAt && "Sent " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ")}</span></div>
-    <div class="a"><button class="btn2 p" data-cert="${r.id}">Certificate</button><button class="btn2" data-e="${r.id}">Fix</button><button class="btn2 r" data-d="${r.id}">Delete</button></div></div>`).join("")
-    : `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`;
+    <div class="a"><button class="ic" data-cert="${r.id}" aria-label="See certificate of ${esc(shown(r))}" title="See certificate">${IC.eye}</button><button class="ic" data-e="${r.id}" aria-label="Fix ${esc(shown(r))}" title="Fix details">${IC.pen}</button><button class="ic r" data-d="${r.id}" aria-label="Delete ${esc(shown(r))}" title="Delete">${IC.bin}</button></div></div>`).join("");
 }
+function drawFilter() {
+  const n = k => rows.filter(r => cat(r) === k).length;
+  $("fMenu").innerHTML = `<small>Show exam types</small>` + Object.entries(CATS).map(([k, l]) => `<button type="button" role="menuitemcheckbox" aria-checked="${exams.has(k)}" data-x="${k}"><span class="ck">${IC.tick}</span>${l}<i>${n(k)}</i></button>`).join("")
+    + (exams.size ? `<hr><button type="button" data-x="">Show all exams</button>` : "");
+  $("fLbl").textContent = exams.size ? `Filter · ${exams.size}` : "Filter";
+  $("fBtn").classList.toggle("on", exams.size > 0);
+}
+$("fMenu").onclick = e => { const x = e.target.closest("button")?.dataset.x; if (x === undefined) return;
+  if (!x) exams.clear(); else exams.has(x) ? exams.delete(x) : exams.add(x); drawFilter(); draw(); };
+$("q").oninput = () => { q = $("q").value.trim().toLowerCase(); draw(); };
+const closeMenus = () => document.querySelectorAll(".menu").forEach(m => { m.hidden = true; m.previousElementSibling.setAttribute("aria-expanded", "false"); });
+for (const [b, m] of [["fBtn", "fMenu"], ["dBtn", "dMenu"]]) $(b).onclick = e => { e.stopPropagation(); const open = $(m).hidden; closeMenus();
+  if (open) { if (b === "fBtn") drawFilter(); $(m).hidden = false; $(b).setAttribute("aria-expanded", "true"); } };
+document.addEventListener("click", e => { if (!e.target.closest(".menu") || e.target.closest("#dMenu button")) closeMenus(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
 $("brgyf").onclick = e => { const b = e.target.closest("button")?.dataset.b; if (b) { pick = b; draw(); } };
 $("list").onclick = async e => {
-  const ed = e.target.dataset.e, de = e.target.dataset.d, ce = e.target.dataset.cert;
+  const t = e.target.closest("button"); if (!t) return;
+  const { e: ed, d: de, cert: ce, pv, clear } = t.dataset;
+  if (clear) { q = ""; $("q").value = ""; exams.clear(); drawFilter(); return draw(); }
+  if (pv) { pick = pv; draw(); return openCerts(null); }
   if (ce) return openCerts(ce);
   if (de) { const r = rows.find(x => x.id === de); if (confirm(`Delete ${shown(r)}? This cannot be undone.`)) await deleteDoc(doc(db, "prcPassers2026", de)); }
   if (ed) { editing = rows.find(x => x.id === ed); ["fullName","title","exam","course","rank"].forEach(k => $("e_" + k).value = editing[k] || ""); eCat = cat(editing); drawCats(); $("dlg").showModal(); }
@@ -361,7 +435,7 @@ function renderCerts() {
   const by = {}; rows.forEach(r => by[r.barangay] = (by[r.barangay] || 0) + 1);
   $("brgyf2").innerHTML = [["All", rows.length], ...Object.entries(by)].map(([b, n]) => `<button type="button" data-b="${esc(b)}" aria-pressed="${!only && b === pick}">${b === "All" ? "All barangays" : esc(b)}<i>${n}</i></button>`).join("");
   $("certList").innerHTML = list.map(cert).join(""); fit();
-  document.fonts.ready.then(() => Promise.all([...document.querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(placeAll);
+  return document.fonts.ready.then(() => Promise.all([...document.querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(placeAll);
 }
 $("certList").onchange = async e => {
   const id = e.target.dataset.own, f = e.target.files && e.target.files[0]; if (!id || !f) return;
@@ -376,13 +450,12 @@ $("certList").onclick = async e => {
   await kdel("own_" + id); own.delete(id); cut.delete(id); await prepare(); renderCerts();
 };
 function fit() { const w = Math.min(1100, document.querySelector("main").clientWidth); document.documentElement.style.setProperty("--z", (w / 1123).toFixed(3)); }
-$("showCerts").onclick = () => openCerts(null);
 async function openCerts(id) { only = id; if (!certRows().length) return alert("No passers yet.");
   for (const k of ["sigMe", "sigMayor"]) { const v = await kget(k).catch(() => null); if (v) sigs[k] = v; }
-  showSigs(); $("listView").hidden = true; $("certs").style.display = "block"; $("certList").innerHTML = ""; scrollTo(0, 0);
-  await prepare(); renderCerts(); }
+  showSigs(); $("listView").hidden = true; $("hd").hidden = true; $("certs").style.display = "block"; $("certList").innerHTML = ""; scrollTo(0, 0);
+  await prepare(); await renderCerts(); }
 addEventListener("resize", () => { fit(); });
-$("back").onclick = () => { $("certs").style.display = "none"; $("listView").hidden = false; };
+$("back").onclick = () => { $("certs").style.display = "none"; $("listView").hidden = false; $("hd").hidden = false; };
 $("print").onclick = () => print();
 /* ---- download as PDF: each certificate becomes one A4 landscape page (about 300 dpi), made here in the browser ---- */
 let libs = null;
@@ -408,6 +481,7 @@ $("dlAll").onclick = () => { const list = certRows(); if (!list.length) return;
   savePdf(list.map(r => r.id), only ? slug(list[0]) + " - Certificate.pdf" : `Certificates - ${pick === "All" ? "All barangays" : pick}.pdf`); };
 const slug = r => (r.barangay + " - " + properName(r.fullName)).replace(/[^\w .-]+/g, "").trim();
 $("dlPhotos").onclick = async () => { for (const r of view()) { const a = document.createElement("a"); a.href = r.photo; a.download = slug(r) + ".jpg"; a.click(); await new Promise(z => setTimeout(z, 400)); } };
+$("dlPdf").onclick = async () => { if (!view().length) return alert("No one is shown."); only = null; await openCerts(null); $("dlAll").click(); };
 $("dlCsv").onclick = () => {
   const cols = ["fullName","title","category","barangay","exam","course","rank"];
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
