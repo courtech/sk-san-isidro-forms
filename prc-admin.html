@@ -8,7 +8,7 @@
 <link rel="icon" href="img/sk-fed.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Bodoni+Moda:wght@700&family=Great+Vibes&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css?v=202612231200">
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 20px}
@@ -29,39 +29,48 @@ dialog label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 dialog input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px}
 dialog .bar{margin:18px 0 0;justify-content:flex-end}
 #certs{display:none}
-.cwrap{margin:0 auto 18px;width:fit-content;box-shadow:0 6px 24px rgba(20,27,45,.15);zoom:var(--z,.6)}
-/* ---------- certificate (same design as make_certs.py) ---------- */
-.page{width:297mm;height:210mm;position:relative;overflow:hidden;background:#fffdf7;color:#0b1640;font-family:"Avenir Next",Inter,Arial,sans-serif}
-.page .band{position:absolute;left:0;top:0;bottom:0;width:84mm;background:linear-gradient(160deg,#16265e 0%,#0b1640 70%)}
-.page .band:after{content:'';position:absolute;right:0;top:0;bottom:0;width:2.2mm;background:linear-gradient(#f6dc8e,#c9a14a,#f6dc8e)}
-.page .frame{position:absolute;left:90mm;top:6mm;right:6mm;bottom:6mm;border:.6mm solid #c9a14a}
-.page .frame:after{content:'';position:absolute;inset:1.6mm;border:.25mm solid #e2c477}
-.page .photo{position:absolute;left:14mm;top:34mm;width:56mm;height:56mm;border-radius:50%;padding:1.6mm;background:linear-gradient(135deg,#f6dc8e,#b8892f,#f6dc8e)}
-.page .photo div{width:100%;height:100%;border-radius:50%;background:#22357a center/cover no-repeat}
-.page .bl{position:absolute;left:0;width:84mm;text-align:center;color:#fff}
-.page .bl.k{top:98mm;font-size:3.1mm;letter-spacing:.9mm;color:#f1dc9c;font-weight:600}
-.page .bl.y{top:104mm;font-family:Didot,"Playfair Display",serif;font-size:15mm;line-height:1}
-.page .bl.b{top:124mm;font-size:3.4mm;color:#c9d2f0;letter-spacing:.3mm}
-.page .bl.ev{bottom:16mm;font-size:2.8mm;letter-spacing:.5mm;color:#9fa9cc;line-height:1.6}
-.page .bl.ev b{display:block;color:#f1dc9c;font-family:Didot,"Playfair Display",serif;font-style:italic;font-weight:400;font-size:4.6mm;letter-spacing:0}
-.page .main{position:absolute;left:96mm;right:12mm;top:14mm;bottom:12mm;text-align:center}
-.page .logos{display:flex;justify-content:center;gap:5mm}.page .logos img{width:17mm;height:17mm}
-.page .hdr{font-size:3.1mm;letter-spacing:.35mm;line-height:1.5;margin-top:2mm;color:#3a4670}
-.page .hdr b{font-size:3.4mm;letter-spacing:.5mm;color:#0b1640}
-.page h1{font-family:Didot,"Playfair Display",serif;font-weight:400;font-size:13mm;letter-spacing:1.6mm;margin:6mm 0 0;color:#0b1640;line-height:1}
-.page .sub{font-size:3.4mm;letter-spacing:2.6mm;color:#b08a36;font-weight:600;margin-top:2.4mm}
-.page .to{font-family:Didot,"Playfair Display",serif;font-style:italic;font-size:5.4mm;margin-top:9mm;color:#3a4670}
-.page .name{font-family:Didot,"Playfair Display",serif;font-weight:700;font-size:var(--ns,12mm);margin-top:2mm;line-height:1.1;white-space:nowrap}
-.page .rule{width:120mm;height:.5mm;margin:2.5mm auto 0;background:linear-gradient(90deg,transparent,#c9a14a 20%,#c9a14a 80%,transparent)}
-.page .txt{font-size:4.2mm;line-height:1.65;margin:7mm auto 0;width:162mm;color:#1d2850}
-.page .given{font-size:3.6mm;line-height:1.55;margin:6mm auto 0;width:160mm;color:#3a4670}
-.page .sigs{position:absolute;left:0;right:0;bottom:8mm;display:flex;justify-content:space-around}
-.page .sig{width:72mm;text-align:center}.page .sig .ln{border-top:.3mm solid #0b1640;margin-bottom:1.4mm}
-.page .sig b{font-size:3.5mm;letter-spacing:.2mm;display:block}.page .sig span{font-size:3mm;color:#3a4670}
+.cwrap{margin:0 auto 22px;width:fit-content;box-shadow:0 6px 24px rgba(20,27,45,.25);zoom:var(--z,.6)}
+/* ---------- certificate: black & gold wave (same design as CERTIFICATES/_source/make_design_v6.py) ---------- */
+.tools{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px;display:grid;gap:10px}
+.tools .r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools .r b{font-size:14.5px;min-width:190px}
+.tools .r img{height:34px;background:#16181d;border-radius:6px;padding:3px 8px}
+.tools small{color:var(--muted);font-size:13px;line-height:1.45}
+.prog{color:var(--blue-d);font-weight:600;font-size:14.5px}
+.cbar{display:flex;gap:8px;justify-content:flex-end;margin:0 auto 6px;width:min(1100px,100%)}
+.cbar .btn2{font-size:13px;padding:6px 12px}
+.cp{width:297mm;height:210mm;position:relative;overflow:hidden;font-family:"Avenir Next",Inter,Arial,sans-serif;
+ background:radial-gradient(120% 100% at 70% 35%,#24272e 0%,#16181d 60%,#0d0e11 100%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cp .shape{position:absolute;inset:0;width:100%;height:100%}
+.cp .person{position:absolute;display:block;max-width:none;filter:drop-shadow(2.5mm 0 3mm rgba(0,0,0,.45))}
+.cp .seal{position:absolute;width:42mm;height:42mm;filter:drop-shadow(0 1.2mm 2.5mm rgba(0,0,0,.5))}
+.cp .gold{background:linear-gradient(180deg,#fff1c2 0%,#e8c46c 40%,#b8892f 70%,#f3d98f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cp .main{position:absolute;left:146mm;right:12mm;top:14mm;bottom:15mm;text-align:center;color:#ece6d6}
+.cp .logos{display:flex;justify-content:center;gap:4mm}
+.cp .logos img{width:13mm;height:13mm;object-fit:contain}
+.cp .hdr{font-size:3mm;letter-spacing:.3mm;line-height:1.55;margin-top:2.2mm;color:#a9a493}
+.cp .hdr b{display:block;font-size:3.4mm;letter-spacing:.6mm;margin-top:.4mm;color:#e6cf8f;font-weight:600}
+.cp h1{font-family:Didot,"Bodoni 72","Bodoni Moda",serif;font-weight:700;font-size:14.5mm;letter-spacing:1.8mm;margin:6.5mm 0 0;line-height:1}
+.cp .pill{display:inline-block;margin-top:3mm;padding:1.4mm 6mm;background:linear-gradient(90deg,#b8892f,#f3d98f,#b8892f);color:#14161c;font-size:3.4mm;font-weight:700;letter-spacing:1.6mm}
+.cp .to{font-size:3.8mm;margin-top:8mm;color:#cfc8b4;letter-spacing:.3mm}
+.cp .name{overflow:hidden;font-family:"Snell Roundhand","Great Vibes",cursive;font-weight:700;font-size:16mm;line-height:1.2;margin-top:1mm;white-space:nowrap;padding:0 2mm}
+.cp .name .pt{font-family:Didot,"Bodoni 72","Bodoni Moda",serif;font-weight:700;font-style:normal;font-size:.5em;letter-spacing:.06em;vertical-align:.12em}
+.cp .title{font-size:3.4mm;font-weight:600;letter-spacing:1.3mm;color:#e6cf8f}
+.cp .rule{width:100mm;height:.3mm;margin:3mm auto 0;background:linear-gradient(90deg,transparent,#d6b05c 15%,#d6b05c 85%,transparent)}
+.cp .txt{text-wrap:balance;font-size:3.9mm;line-height:1.65;margin:6mm auto 0;width:136mm;color:#d9d3c2}
+.cp .txt b{color:#f3d98f;font-weight:600}
+.cp .given{text-wrap:balance;font-size:3.3mm;line-height:1.6;margin:5mm auto 0;width:132mm;color:#a9a493}
+.cp .given i{color:#e6cf8f}
+.cp .sigs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;padding:0 4mm}
+.cp .sig{width:54mm;position:relative}
+.cp .esig{position:absolute;left:50%;bottom:11.6mm;height:17mm;max-width:none;transform:translateX(-50%);pointer-events:none}
+.cp .sig b{display:block;white-space:nowrap;font-size:3.3mm;letter-spacing:.3mm;color:#f1ead6}
+.cp .sig span{font-size:2.9mm;color:#a9a493;letter-spacing:.3mm}
 @media print{
  @page{size:297mm 210mm;margin:0}
  body>*:not(main),main>*:not(#certs),#certs>.bar{display:none!important}
  main{padding:0!important;max-width:none!important;margin:0!important}
+ #certs>.tools,.cbar{display:none!important}
  .cwrap{zoom:1;box-shadow:none;margin:0;break-after:page}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -80,6 +89,12 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
 
  <div id="certs">
   <div class="bar"><button class="btn2" id="back">← Back to list</button><button class="btn2 p" id="print">Print / Save as PDF</button><span class="count">Print on A4, landscape. In the print window, turn on "Background graphics".</span></div>
+  <div class="tools">
+   <div class="r"><b>Your e-signature</b><span id="sigMe"></span><label class="btn2" for="fMe">Choose image</label><input type="file" id="fMe" accept="image/*" hidden><button class="btn2" data-clr="sigMe">Remove</button></div>
+   <div class="r"><b>Mayor's e-signature</b><span id="sigMayor"></span><label class="btn2" for="fMayor">Choose image</label><input type="file" id="fMayor" accept="image/*" hidden><button class="btn2" data-clr="sigMayor">Remove</button></div>
+   <small>Signatures stay only in this browser on this computer. They are never uploaded. Add the Mayor's only after his office approves it in writing; without it, his space stays blank for signing by hand.<br>Photo backgrounds are removed here in your browser, so photos are not sent anywhere. If one looks wrong, use "Use my own cut-out" under it (a PNG with a transparent background).</small>
+   <div class="prog" id="prog" hidden></div>
+  </div>
   <div id="certList"></div>
  </div>
 </main>
@@ -144,26 +159,172 @@ $("dlg").addEventListener("close", async () => {
 });
 
 function rankText(r) { const m = (r || "").match(/\d+/); return r ? (m ? "Top " + m[0] : r) : ""; }
-function cert(r) {
-  const nm = shown(r), ns = nm.length <= 26 ? "12mm" : nm.length <= 34 ? "10mm" : "8.4mm", rk = rankText(r.rank);
-  return `<div class="cwrap"><div class="page"><div class="band"></div>
-  <div class="photo"><div style="background-image:url('${r.photo}')"></div></div>
-  <div class="bl k">2026 PRC PASSER</div><div class="bl y">${esc(rk || "2026")}</div><div class="bl b">Barangay ${esc(r.barangay)}</div>
-  <div class="bl ev"><b>Bida Kabataan&nbsp;2027</b>TALENTS &amp; TRIUMPHS<br>DECEMBER 31, 2026</div>
-  <div class="frame"></div>
-  <div class="main"><div class="logos"><img src="img/municipal.png" alt=""><img src="img/sk-fed.png" alt=""></div>
-   <div class="hdr">Republic of the Philippines · Province of Leyte · Municipality of San Isidro<br><b>SANGGUNIANG KABATAAN MUNICIPAL FEDERATION</b></div>
-   <h1>CERTIFICATE</h1><div class="sub">OF RECOGNITION</div><div class="to">is proudly given to</div>
-   <div class="name" style="--ns:${ns}">${esc(nm)}</div><div class="rule"></div>
-   <div class="txt">for successfully passing the <b>${esc(r.exam)}</b>${rk ? `, placing <b>${esc(rk)}</b> in the nation` : ""}${r.course ? `, graduate of ${esc(r.course)}` : ""}. Your hard work and determination bring honor to Barangay ${esc(r.barangay)} and to the Municipality of San Isidro, and inspire every young San Isidronon to dream bigger.</div>
-   <div class="given">Given this 31st day of December 2026 during <i>Bida Kabataan 2027: Talents &amp; Triumphs</i> at the Maisayaw Grounds, San Isidro, Leyte.</div>
-   <div class="sigs"><div class="sig"><div class="ln"></div><b>HON. COURTNEY I. VIOLA</b><span>SK Federation President</span></div>
-   <div class="sig"><div class="ln"></div><b>HON. REMEDIO B. VELOSO</b><span>Municipal Mayor</span></div></div></div></div></div>`;
+const PREFIX = ["engr", "agr", "ar", "for", "dr", "atty"];
+const PROF = { lpt: "LICENSED PROFESSIONAL TEACHER", rn: "REGISTERED NURSE", rcrim: "REGISTERED CRIMINOLOGIST", ragr: "REGISTERED AGRICULTURIST",
+  cpa: "CERTIFIED PUBLIC ACCOUNTANT", rmt: "REGISTERED MEDICAL TECHNOLOGIST", rsw: "REGISTERED SOCIAL WORKER", rpm: "REGISTERED PSYCHOMETRICIAN", rph: "REGISTERED PHARMACIST" };
+const key = t => (t || "").toLowerCase().replace(/[^a-z]/g, "");
+function nameHtml(r) {
+  const t = (r.title || "").trim(), n = esc(r.fullName);
+  if (!t) return n;
+  const tt = `<span class="pt">${esc(t)}</span>`;
+  return PREFIX.includes(key(t)) ? `${tt} ${n}` : `${n}<span class="pt">,</span> ${tt}`;
 }
+function profession(r) {
+  if (PROF[key(r.title)]) return PROF[key(r.title)];
+  const m = (r.exam || "").match(/^(.+?)s?\s+Licensure Exam/i);
+  return m ? "REGISTERED " + m[1].toUpperCase() : "";
+}
+const WAVES = `<svg class="shape" viewBox="0 0 297 210" preserveAspectRatio="none"><defs><linearGradient id="gm" x1="0" y1="0" x2="120" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a6420"/><stop offset=".25" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#b8892f"/><stop offset=".75" stop-color="#fff1c2"/><stop offset="1" stop-color="#9a7128"/></linearGradient><linearGradient id="gm2" x1="120" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a6420"/><stop offset=".25" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#b8892f"/><stop offset=".75" stop-color="#fff1c2"/><stop offset="1" stop-color="#9a7128"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b2e35"/><stop offset=".5" stop-color="#17191e"/><stop offset="1" stop-color="#2b2e35"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="butt" fill="none"><path d="M 86.00 -10.00 L 61.85 21.39 Q 46.00 42.00 62.44 62.15 L 89.04 94.75 Q 108.00 118.00 93.60 144.32 L 50.00 224.00 L -20 222 L -20 -10 Z" fill="url(#gm2)" stroke="none"/><path d="M 65.00 -10.00 L 40.85 21.39 Q 25.00 42.00 41.44 62.15 L 68.04 94.75 Q 87.00 118.00 72.60 144.32 L 29.00 224.00" stroke="url(#dk)" stroke-width="26"/><path d="M 83.00 -10.00 L 58.85 21.39 Q 43.00 42.00 59.44 62.15 L 86.04 94.75 Q 105.00 118.00 90.60 144.32 L 47.00 224.00" stroke="#f1ece2" stroke-width="1"/><path d="M 92.00 -10.00 L 67.85 21.39 Q 52.00 42.00 68.44 62.15 L 95.04 94.75 Q 114.00 118.00 99.60 144.32 L 56.00 224.00" stroke="url(#gm)" stroke-width="12"/><path d="M 101.00 -10.00 L 76.85 21.39 Q 61.00 42.00 77.44 62.15 L 104.04 94.75 Q 123.00 118.00 108.60 144.32 L 65.00 224.00" stroke="#121418" stroke-width="6"/><path d="M 107.00 -10.00 L 82.85 21.39 Q 67.00 42.00 83.44 62.15 L 110.04 94.75 Q 129.00 118.00 114.60 144.32 L 71.00 224.00" stroke="#f1ece2" stroke-width="3.2"/></g></svg>`;
+function cert(r) {
+  const rk = rankText(r.rank), c = cut.get(r.id) || {};
+  return `<div class="cbar"><label class="btn2" for="own_${r.id}">Use my own cut-out</label><input type="file" id="own_${r.id}" data-own="${r.id}" accept="image/png" hidden>${own.has(r.id) ? `<button class="btn2" data-unown="${r.id}">Use automatic cut-out</button>` : ""}</div>
+  <div class="cwrap"><div class="cp">${WAVES}
+  <img class="person" src="${c.url || r.photo}" data-head="${c.head ?? 0}" data-cx="${c.cx ?? .5}" data-ratio="${c.ratio ?? .8}" data-edge="${c.edge ?? 1}" data-keep=".9" alt="">
+  <img class="seal" src="img/cert/seal-prc-2026.png" alt="">
+  <div class="main">
+   <div class="logos"><img src="img/cert/municipal.png" alt=""><img src="img/cert/sb.png" alt=""><img src="img/cert/sk-fed.png" alt=""></div>
+   <div class="hdr">Republic of the Philippines · Province of Leyte · Municipality of San Isidro<b>SANGGUNIANG KABATAAN MUNICIPAL FEDERATION</b></div>
+   <h1 class="gold">CERTIFICATE</h1>
+   <div class="pill">OF RECOGNITION</div>
+   <div class="to">This certificate is proudly presented to</div>
+   <div class="name gold">${nameHtml(r)}</div>
+   <div class="title">${esc(profession(r))}</div>
+   <div class="rule"></div>
+   <div class="txt">for successfully passing the <b>${esc(r.exam)}</b>${rk ? `, placing <b>${esc(rk)}</b> in the nation` : ""}${r.course ? `, graduate of ${esc(r.course)}` : ""}. Your hard work brings honor to Barangay ${esc(r.barangay)} and to the Municipality of San Isidro, and inspires every young San Isidronon to dream bigger.</div>
+   <div class="given">Given this 31st day of December 2026 during <i>Bida Kabataan 2027: Talents &amp; Triumphs</i> at the Maisayaw Grounds, San Isidro, Leyte.</div>
+   <div class="sigs">
+    <div class="sig">${sigs.sigMe ? `<img class="esig" src="${sigs.sigMe}" alt="">` : ""}<b>HON. COURTNEY I. VIOLA</b><span>SK Federation President</span></div>
+    <div class="sig">${sigs.sigMayor ? `<img class="esig" src="${sigs.sigMayor}" alt="">` : ""}<b>HON. REMEDIO B. VELOSO</b><span>Municipal Mayor</span></div>
+   </div>
+  </div></div></div>`;
+}
+
+/* ---- photo placement: head lines up with the top of CERTIFICATE; seal + curved cut hide the photo's straight edge ---- */
+function placeAll() {
+  document.querySelectorAll(".cp .name").forEach(n => { n.style.fontSize = ""; let f = parseFloat(getComputedStyle(n).fontSize);
+    while (n.scrollWidth > n.clientWidth && f > 20) { f -= 1; n.style.fontSize = f + "px"; } });
+  const MM = 96 / 25.4;
+  document.querySelectorAll(".cp").forEach(pg => {
+    const img = pg.querySelector(".person"), h1 = pg.querySelector("h1"), seal = pg.querySelector(".seal");
+    const pr = pg.getBoundingClientRect(), k = pr.width / (297 * MM);           // k = screen zoom
+    const fs = parseFloat(getComputedStyle(h1).fontSize);
+    const capTop = (h1.getBoundingClientRect().top - pr.top) / k + fs * 0.12;
+    const head = +img.dataset.head, cx = +img.dataset.cx, ratio = +img.dataset.ratio, KEEP = +img.dataset.keep;
+    const pageH = 210 * MM, H = (pageH - capTop) / (KEEP - head), W = H * ratio, faceX = 60 * MM;
+    const top = capTop - head * H, left = faceX - cx * W, right = faceX + (1 - cx) * W;
+    Object.assign(img.style, { height: H + "px", width: W + "px", top: top + "px", left: left + "px" });
+    const mainLeft = (pg.querySelector(".main").getBoundingClientRect().left - pr.left) / k;
+    const S = 42 * MM, sL = Math.min(right - S * 0.25, mainLeft - 3 * MM - S), sT = pageH - S - 4 * MM;
+    Object.assign(seal.style, { width: S + "px", height: S + "px", left: sL + "px", top: sT + "px" });
+    const edgeY = top + (+img.dataset.edge) * H, y0 = edgeY - top - 2 * MM, sx = sL + S / 2 - left, sy = sT + S / 2 - top, ye = sT + S * 0.3 - top, D = ye - y0;
+    img.style.maskImage = img.style.webkitMaskImage = "";
+    if (sx < W && ye > y0) {
+      const d = `M0 0H${W}V${y0}C${W} ${y0 + D * 0.3} ${sx + (W - sx) * 0.25} ${ye - D * 0.3} ${sx} ${ye}L${W} ${sy}V${H}H0Z`;
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'><path d='${d}'/></svg>`;
+      const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+      img.style.maskImage = img.style.webkitMaskImage = url;
+      img.style.maskSize = img.style.webkitMaskSize = "100% 100%";
+      img.style.maskRepeat = img.style.webkitMaskRepeat = "no-repeat";
+    }
+  });
+}
+
+/* ---- small local store (IndexedDB): signatures + own cut-outs, this browser only ---- */
+const idb = new Promise((ok, no) => { const q = indexedDB.open("prcAdmin", 1); q.onupgradeneeded = () => q.result.createObjectStore("kv"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const kv = async (mode, fn) => { const d = await idb; return new Promise((ok, no) => { const t = d.transaction("kv", mode), r = fn(t.objectStore("kv")); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); };
+const kget = k => kv("readonly", s => s.get(k)), kset = (k, v) => kv("readwrite", s => s.put(v, k)), kdel = k => kv("readwrite", s => s.delete(k));
+const sigs = {}, cut = new Map(), own = new Set();
+
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const readFile = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(f); });
+
+// signature photo/scan -> gold ink on transparent, trimmed
+async function goldSig(file) {
+  const im = await loadImg(await readFile(file)), sc = Math.min(1, 1200 / im.width);
+  const c = document.createElement("canvas"); c.width = im.width * sc | 0; c.height = im.height * sc | 0;
+  const x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  let bg = 0; for (let i = 0; i < p.length; i += 4) bg = Math.max(bg, (p[i] + p[i + 1] + p[i + 2]) / 3 * p[i + 3] / 255);
+  let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let i = 0; i < p.length; i += 4) {
+    const lum = (p[i] + p[i + 1] + p[i + 2]) / 3, a = p[i + 3] / 255;
+    let ink = a < 1 && a > 0 && bg < 30 ? a : Math.max(0, (Math.max(bg, 200) - lum) / Math.max(bg, 200) * 1.8) * a;   // works for transparent PNGs and photos on white paper
+    ink = Math.min(1, ink); if (ink < .12) ink = 0;
+    p[i] = 236; p[i + 1] = 201; p[i + 2] = 112; p[i + 3] = ink * 255;
+    if (ink) { const n = i / 4, X = n % c.width, Y = n / c.width | 0; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+  }
+  if (x1 <= x0) throw new Error("no ink");
+  x.putImageData(d, 0, 0);
+  const o = document.createElement("canvas"); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o.toDataURL("image/png");
+}
+function showSigs() { for (const k of ["sigMe", "sigMayor"]) $(k).innerHTML = sigs[k] ? `<img src="${sigs[k]}" alt="">` : `<small>none</small>`; }
+for (const [inp, k] of [["fMe", "sigMe"], ["fMayor", "sigMayor"]]) $(inp).onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { sigs[k] = await goldSig(f); await kset(k, sigs[k]); showSigs(); renderCerts(); } catch { alert("That image could not be used. Try a clear photo of the signature on white paper."); }
+};
+document.querySelector(".tools").onclick = async e => { const k = e.target.dataset.clr; if (!k) return; delete sigs[k]; await kdel(k); showSigs(); renderCerts(); };
+
+// measure a transparent cut-out: trim to the person, find head top, face centre and where the photo's straight right edge starts
+async function measure(src) {
+  const im = await loadImg(src), c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+  const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+  const W = c.width, H = c.height, p = x.getImageData(0, 0, W, H).data, A = (X, Y) => p[(Y * W + X) * 4 + 3];
+  let x0 = W, x1 = 0, y0 = H;
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (A(X, Y) > 128) { if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; }
+  if (y0 >= H) return null;
+  const w = x1 - x0 + 1, h = H - y0, o = document.createElement("canvas"); o.width = w; o.height = h;
+  o.getContext("2d").drawImage(c, x0, y0, w, h, 0, 0, w, h);
+  let sum = 0, n = 0;
+  for (let Y = y0 + (h * .05 | 0); Y < y0 + h * .2; Y += 2) { let l = -1, r = -1; for (let X = x0; X <= x1; X++) if (A(X, Y) > 128) { if (l < 0) l = X; r = X; } if (l >= 0) { sum += (l + r) / 2 - x0; n++; } }
+  let edge = 1; for (let Y = y0; Y < H; Y++) if (A(x1, Y) > 128) { edge = (Y - y0) / h; break; }
+  return { url: o.toDataURL("image/png"), head: 0, cx: n ? sum / n / w : .5, ratio: w / h, edge };
+}
+let seg = null;
+async function autoCut(photo) {
+  if (!seg) { const { pipeline } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2"); seg = await pipeline("background-removal", "Xenova/modnet", { dtype: "fp32" }); }
+  const out = await seg(photo), im = Array.isArray(out) ? out[0] : out, oc = im.toCanvas(), c = document.createElement("canvas");
+  c.width = oc.width; c.height = oc.height; const x = c.getContext("2d"); x.drawImage(oc, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 3; i < p.length; i += 4) p[i] = p[i] <= 60 ? 0 : p[i] >= 190 ? 255 : (p[i] - 60) * 255 / 130;   // firm up the soft hair halo
+  x.putImageData(d, 0, 0);
+  return measure(c.toDataURL("image/png"));
+}
+async function prepare() {
+  const todo = rows.filter(r => !cut.has(r.id));
+  for (let i = 0; i < todo.length; i++) {
+    const r = todo[i];
+    $("prog").hidden = false; $("prog").textContent = `Removing photo backgrounds… ${i + 1} of ${todo.length}${!seg ? " (the first one takes a while)" : ""}`;
+    try {
+      const mine = await kget("own_" + r.id);
+      if (mine) { own.add(r.id); cut.set(r.id, await measure(mine)); }
+      else cut.set(r.id, await autoCut(r.photo));
+    } catch (e) { console.error(e); cut.set(r.id, null); }
+  }
+  $("prog").hidden = true;
+}
+function renderCerts() {
+  if ($("certs").style.display !== "block") return;
+  $("certList").innerHTML = rows.map(cert).join(""); fit();
+  document.fonts.ready.then(() => Promise.all([...document.querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(placeAll);
+}
+$("certList").onchange = async e => {
+  const id = e.target.dataset.own, f = e.target.files && e.target.files[0]; if (!id || !f) return;
+  const url = await readFile(f), m = await measure(url).catch(() => null);
+  if (!m) return alert("That image has no transparent background. Use a PNG cut-out.");
+  await kset("own_" + id, url); own.add(id); cut.set(id, m); renderCerts();
+};
+$("certList").onclick = async e => {
+  const id = e.target.dataset.unown; if (!id) return;
+  await kdel("own_" + id); own.delete(id); cut.delete(id); await prepare(); renderCerts();
+};
 function fit() { const w = Math.min(1100, document.querySelector("main").clientWidth); document.documentElement.style.setProperty("--z", (w / 1123).toFixed(3)); }
-$("showCerts").onclick = () => { if (!rows.length) return alert("No passers yet.");
-  $("certList").innerHTML = rows.map(cert).join(""); fit(); $("listView").hidden = true; $("certs").style.display = "block"; scrollTo(0, 0); };
-addEventListener("resize", fit);
+$("showCerts").onclick = async () => { if (!rows.length) return alert("No passers yet.");
+  for (const k of ["sigMe", "sigMayor"]) { const v = await kget(k).catch(() => null); if (v) sigs[k] = v; }
+  showSigs(); $("listView").hidden = true; $("certs").style.display = "block"; $("certList").innerHTML = ""; scrollTo(0, 0);
+  await prepare(); renderCerts(); };
+addEventListener("resize", () => { fit(); });
 $("back").onclick = () => { $("certs").style.display = "none"; $("listView").hidden = false; };
 $("print").onclick = () => print();
 const slug = r => (r.barangay + " - " + r.fullName).replace(/[^\w .-]+/g, "").trim();
