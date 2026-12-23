@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2026 PRC Passers · SK Federation of San Isidro</title>
-<meta name="description" content="Send the name and photo of a 2026 PRC licensure examination passer for the Certificate of Recognition.">
-<meta property="og:title" content="2026 PRC Passers · Certificate of Recognition">
-<meta property="og:description" content="Send the name and photo of a 2026 PRC passer from San Isidro, Leyte, on or before December 28, 2026.">
+<title>2026 Exam Passers · SK Federation of San Isidro</title>
+<meta name="description" content="Send the name and photo of a 2026 licensure, bar or eligibility examination passer for the Certificate of Recognition.">
+<meta property="og:title" content="2026 Licensure, Bar and Eligibility Exam Passers · Certificate of Recognition">
+<meta property="og:description" content="Send the name and photo of a 2026 exam passer from San Isidro, Leyte, on or before December 28, 2026.">
 <meta property="og:image" content="img/sk-fed.png">
 <meta name="robots" content="noindex">
 <link rel="icon" href="img/sk-fed.png">
@@ -46,20 +46,22 @@
 <header class="topbar"><div class="wrap"><a class="brand" href="index.html"><img src="img/sk-fed.png" alt=""><div><b>SK Forms & Templates</b><span>SK Federation · San Isidro, Leyte</span></div></a></div></header>
 <div class="stripe"></div>
 <main class="wrap">
-<div class="page-head form" style="margin-bottom:24px"><h1>2026 PRC Passers</h1>
-<p>Send the name and photo of each <b>2026 PRC licensure examination passer</b> from your barangay. Each passer will receive a <b>Certificate of Recognition</b> on stage at <i>Bida Kabataan 2027: Talents &amp; Triumphs</i>, December 31, 2026, Maisayaw Grounds.</p>
+<div class="page-head form" style="margin-bottom:24px"><h1>2026 Exam Passers</h1>
+<p>Send the name and photo of each <b>2026 licensure, bar or eligibility examination passer</b> from your barangay: PRC board, Bar (Supreme Court), CSC, NAPOLCOM, MARINA or CAAP. Each passer will receive a <b>Certificate of Recognition</b> on stage at <i>Bida Kabataan 2027: Talents &amp; Triumphs</i>, December 31, 2026, Maisayaw Grounds.</p>
 <div class="tip"><b>Deadline: December 28, 2026.</b> One form per passer. Please check the spelling of the name: it will be printed exactly as typed.</div></div>
 
 <form class="form" id="form" novalidate>
  <div class="f"><label for="fullName">Full name <span class="req">*</span></label><small>As it should appear on the certificate, e.g. Arabella D. Casia</small><input class="in" id="fullName" maxlength="80" autocomplete="off" required></div>
 
- <div class="f"><label for="title">Title after the name</label><small>Tap one or type it. Leave blank if none.</small><input class="in" id="title" maxlength="20" autocomplete="off" placeholder="e.g. LPT">
-  <div class="chips" data-for="title"><button type="button" class="chip">LPT</button><button type="button" class="chip">RN</button><button type="button" class="chip">RCrim</button><button type="button" class="chip">Engr.</button><button type="button" class="chip">RAgr</button><button type="button" class="chip">CPA</button><button type="button" class="chip">RMT</button><button type="button" class="chip">RSW</button></div></div>
+ <div class="f"><span class="lbl" id="catL">Type of exam <span class="req">*</span></span><div class="brgys" id="cats" role="radiogroup" aria-labelledby="catL"></div></div>
+
+ <div class="f" id="titleF" hidden><label for="title">Title</label><small id="titleS">Tap one or type it. Leave blank if none.</small><input class="in" id="title" maxlength="20" autocomplete="off" placeholder="e.g. LPT">
+  <div class="chips" data-for="title" id="titleC"></div></div>
 
  <div class="f"><span class="lbl" id="brgyL">Barangay <span class="req">*</span></span><div class="brgys" id="brgys" role="radiogroup" aria-labelledby="brgyL"></div></div>
 
- <div class="f"><label for="exam">Licensure examination passed <span class="req">*</span></label><small>Tap one or type the full name of the exam.</small><input class="in" id="exam" maxlength="150" autocomplete="off">
-  <div class="chips" data-for="exam"><button type="button" class="chip">Licensure Examination for Professional Teachers (Elementary Level)</button><button type="button" class="chip">Licensure Examination for Professional Teachers (Secondary Level)</button><button type="button" class="chip">Nurse Licensure Examination</button><button type="button" class="chip">Criminologist Licensure Examination</button><button type="button" class="chip">Civil Engineer Licensure Examination</button><button type="button" class="chip">Agriculturist Licensure Examination</button></div></div>
+ <div class="f"><label for="exam">Examination passed <span class="req">*</span></label><small>Tap one or type the full name of the exam.</small><input class="in" id="exam" maxlength="150" autocomplete="off">
+  <div class="chips" data-for="exam" id="examC"></div></div>
 
  <div class="f"><label for="course">Course</label><input class="in" id="course" maxlength="120" autocomplete="off" placeholder="e.g. BS Elementary Education"></div>
 
@@ -87,10 +89,26 @@ const app = initializeApp({apiKey:"AIzaSyBPbnN_CJnvGhpH9gZ6273q3V51TgDvl6Y",auth
 const db = getFirestore(app);
 const B = ["Banat-e","Basud","Bawod","Biasong","Bunacan","Busay","Cabungaan","Capinahan","Crossing","Daja Daku","Daja Diot","Hacienda Maria","Linao","Matungao","Paril","San Jose","San Miguel","Taglawigan","Tinago"];
 const $ = id => document.getElementById(id);
-let brgy = "", photo = "";
+let brgy = "", photo = "", cat = "";
+const CATS = { prc: "PRC board", bar: "Bar", csc: "CSC", napolcom: "NAPOLCOM", marina: "MARINA", caap: "CAAP" };
+const TITLES = { prc: ["LPT", "RN", "RCrim", "Engr.", "RAgr", "CPA", "RMT", "RSW"], bar: ["Atty."] };
+const TITLE_HELP = { prc: "e.g. LPT, RN, Engr. Tap one or type it. Leave blank if none.", bar: "Only if they already took the lawyer's oath. Otherwise leave blank." };
+const EXAMS = { prc: ["Licensure Examination for Professional Teachers (Elementary Level)", "Licensure Examination for Professional Teachers (Secondary Level)", "Nurse Licensure Examination", "Criminologist Licensure Examination", "Civil Engineer Licensure Examination", "Agriculturist Licensure Examination"],
+  bar: ["Bar Examinations"], csc: ["Career Service Professional Examination", "Career Service Subprofessional Examination"], napolcom: ["PNP Entrance Examination"], marina: [], caap: [] };
+const chipsHtml = a => a.map(t => `<button type="button" class="chip">${t}</button>`).join("");
+const pickOne = (box, c) => [...box.children].forEach(x => { const on = x === c; x.setAttribute("aria-pressed", on); x.setAttribute("aria-checked", on); });
+$("cats").innerHTML = Object.entries(CATS).map(([k, l]) => `<button type="button" class="chip" role="radio" aria-pressed="false" aria-checked="false" data-c="${k}">${l}</button>`).join("");
+function setCat(k) {
+  cat = k; const hasTitle = !!TITLES[k];
+  $("titleF").hidden = !hasTitle; if (!hasTitle) $("title").value = "";
+  $("titleC").innerHTML = chipsHtml(TITLES[k] || []); $("titleS").textContent = TITLE_HELP[k] || "";
+  $("title").placeholder = k === "bar" ? "e.g. Atty." : "e.g. LPT";
+  $("examC").innerHTML = chipsHtml(EXAMS[k] || []);
+}
+$("cats").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; pickOne($("cats"), c); setCat(c.dataset.c); });
 $("brgys").innerHTML = B.map(b => `<button type="button" class="chip" role="radio" aria-pressed="false" aria-checked="false">${b}</button>`).join("");
 $("brgys").addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return;
-  brgy = c.textContent; [...$("brgys").children].forEach(x => { const on = x === c; x.setAttribute("aria-pressed", on); x.setAttribute("aria-checked", on); }); });
+  brgy = c.textContent; pickOne($("brgys"), c); });
 document.querySelectorAll(".chips[data-for]").forEach(g => g.addEventListener("click", e => {
   const c = e.target.closest(".chip"); if (!c) return; $(g.dataset.for).value = c.textContent; }));
 $("photo").addEventListener("change", async () => {
@@ -107,8 +125,8 @@ function shrink(file, max, q) { return new Promise((ok, no) => { const img = new
   img.onerror = no; img.src = u; }); }
 $("form").addEventListener("submit", async e => {
   e.preventDefault(); const v = id => $(id).value.trim().replace(/\s+/g, " ");
-  const d = { fullName: v("fullName"), title: v("title"), barangay: brgy, exam: v("exam"), course: v("course"), rank: v("rank"), photo, submittedBy: "", consent: $("consent").checked };
-  const miss = [d.fullName.length < 3 && "full name", !d.barangay && "barangay", d.exam.length < 3 && "licensure examination", !d.photo && "photo", !d.consent && "the agreement checkbox"].filter(Boolean);
+  const d = { fullName: v("fullName"), title: v("title"), barangay: brgy, exam: v("exam"), course: v("course"), rank: v("rank"), photo, submittedBy: "", category: cat, consent: $("consent").checked };
+  const miss = [d.fullName.length < 3 && "full name", !d.category && "type of exam", !d.barangay && "barangay", d.exam.length < 3 && "examination passed", !d.photo && "photo", !d.consent && "the agreement checkbox"].filter(Boolean);
   if (miss.length) { $("err").textContent = "Please add: " + miss.join(", ") + "."; return; }
   $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "Sending…";
   try { await addDoc(collection(db, "prcPassers2026"), { ...d, createdAt: serverTimestamp() });
@@ -117,7 +135,7 @@ $("form").addEventListener("submit", async e => {
   } catch (x) { $("err").textContent = "It did not send. Check your internet and try again."; console.error(x); }
   $("go").disabled = false; $("go").textContent = "Send";
 });
-$("again").addEventListener("click", () => { $("form").reset(); brgy = ""; photo = ""; [...$("brgys").children].forEach(x => { x.setAttribute("aria-pressed", false); x.setAttribute("aria-checked", false); });
+$("again").addEventListener("click", () => { $("form").reset(); brgy = ""; photo = ""; cat = ""; pickOne($("brgys"), null); pickOne($("cats"), null); $("titleF").hidden = true; $("examC").innerHTML = "";
   $("prev").hidden = true; $("ph").hidden = false; $("photoT").textContent = "Choose a photo"; $("done").style.display = "none"; $("form").style.display = "block"; scrollTo(0, 0); });
 </script>
 </body>

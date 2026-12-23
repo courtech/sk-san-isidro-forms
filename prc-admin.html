@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRC Passers · Admin</title>
+<title>Exam Passers · Admin</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="img/sk-fed.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,6 +34,10 @@ dialog::backdrop{background:rgba(17,26,51,.45)}
 dialog label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 dialog input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px}
 dialog .bar{margin:18px 0 0;justify-content:flex-end}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{font:inherit;font-size:13.5px;font-weight:600;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.cats button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.cats button:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
 #certs{display:none}
 .cwrap{margin:0 auto 22px;width:fit-content;box-shadow:0 6px 24px rgba(20,27,45,.25);zoom:var(--z,.6)}
 /* ---------- certificate: black & gold wave (same design as CERTIFICATES/_source/make_design_v6.py) ---------- */
@@ -83,7 +87,7 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><a class="brand" href="index.html"><img src="img/sk-fed.png" alt=""><div><b>PRC Passers · Admin</b><span>Bida Kabataan 2027 · Certificates</span></div></a></div></header>
+<header class="topbar"><div class="wrap"><a class="brand" href="index.html"><img src="img/sk-fed.png" alt=""><div><b>Exam Passers · Admin</b><span>Bida Kabataan 2027 · Certificates</span></div></a></div></header>
 <div class="stripe"></div>
 <main class="wrap" style="padding-top:24px">
  <div id="out" class="msg">Loading…</div>
@@ -110,7 +114,8 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
  <h3 style="margin:0;font-family:Sora">Fix details</h3>
  <label for="e_fullName">Full name</label><input id="e_fullName" maxlength="80">
  <label for="e_title">Title</label><input id="e_title" maxlength="20">
- <label for="e_exam">Licensure examination</label><input id="e_exam" maxlength="150">
+ <label id="e_catL">Type of exam</label><div class="cats" id="e_cat" role="radiogroup" aria-labelledby="e_catL"></div>
+ <label for="e_exam">Examination</label><input id="e_exam" maxlength="150">
  <label for="e_course">Course</label><input id="e_course" maxlength="120">
  <label for="e_rank">Rank</label><input id="e_rank" maxlength="40">
  <div class="bar"><button class="btn2" value="cancel" formnovalidate>Cancel</button><button class="btn2 p" value="save">Save</button></div>
@@ -154,7 +159,7 @@ function draw() {
   $("count").textContent = pick === "All" ? plural(rows.length) : `${plural(v.length)} in ${pick}`;
   let last = "";
   $("list").innerHTML = v.length ? v.map(r => `${pick === "All" && r.barangay !== last ? `<div class="gh">${esc(last = r.barangay)}</div>` : ""}<div class="row"><img src="${r.photo}" alt="">
-    <div class="t"><b>${esc(shown(r))}</b><span>Brgy. ${esc(r.barangay)} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
+    <div class="t"><b>${esc(shown(r))}</b><span>Brgy. ${esc(r.barangay)} · ${CATS[cat(r)]}${r.category ? "" : " (not set)"} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
     <span>${[r.course && esc(r.course), r.createdAt && "Sent " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ")}</span></div>
     <div class="a"><button class="btn2" data-e="${r.id}">Fix</button><button class="btn2 r" data-d="${r.id}">Delete</button></div></div>`).join("")
     : `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`;
@@ -163,12 +168,15 @@ $("brgyf").onclick = e => { const b = e.target.closest("button")?.dataset.b; if 
 $("list").onclick = async e => {
   const ed = e.target.dataset.e, de = e.target.dataset.d;
   if (de) { const r = rows.find(x => x.id === de); if (confirm(`Delete ${shown(r)}? This cannot be undone.`)) await deleteDoc(doc(db, "prcPassers2026", de)); }
-  if (ed) { editing = rows.find(x => x.id === ed); ["fullName","title","exam","course","rank"].forEach(k => $("e_" + k).value = editing[k] || ""); $("dlg").showModal(); }
+  if (ed) { editing = rows.find(x => x.id === ed); ["fullName","title","exam","course","rank"].forEach(k => $("e_" + k).value = editing[k] || ""); eCat = cat(editing); drawCats(); $("dlg").showModal(); }
 };
+let eCat = "prc";
+function drawCats() { $("e_cat").innerHTML = Object.entries(CATS).map(([k, l]) => `<button type="button" data-c="${k}" role="radio" aria-checked="${k === eCat}" aria-pressed="${k === eCat}">${l}</button>`).join(""); }
+$("e_cat").onclick = e => { const c = e.target.closest("button")?.dataset.c; if (c) { eCat = c; drawCats(); } };
 $("dlg").addEventListener("close", async () => {
   if ($("dlg").returnValue !== "save" || !editing) return;
   const v = id => $(id).value.trim().replace(/\s+/g, " ");
-  try { await updateDoc(doc(db, "prcPassers2026", editing.id), { fullName: v("e_fullName"), title: v("e_title"), exam: v("e_exam"), course: v("e_course"), rank: v("e_rank") }); }
+  try { await updateDoc(doc(db, "prcPassers2026", editing.id), { fullName: v("e_fullName"), title: v("e_title"), exam: v("e_exam"), course: v("e_course"), rank: v("e_rank"), category: eCat }); }
   catch (x) { alert("Not saved. Check the lengths (name 3–80, exam 3–150)."); }
   editing = null;
 });
@@ -178,6 +186,9 @@ const PREFIX = ["engr", "agr", "ar", "for", "dr", "atty"];
 const PROF = { lpt: "LICENSED PROFESSIONAL TEACHER", rn: "REGISTERED NURSE", rcrim: "REGISTERED CRIMINOLOGIST", ragr: "REGISTERED AGRICULTURIST",
   cpa: "CERTIFIED PUBLIC ACCOUNTANT", rmt: "REGISTERED MEDICAL TECHNOLOGIST", rsw: "REGISTERED SOCIAL WORKER", rpm: "REGISTERED PSYCHOMETRICIAN", rph: "REGISTERED PHARMACIST" };
 const key = t => (t || "").toLowerCase().replace(/[^a-z]/g, "");
+const CATS = { prc: "PRC board", bar: "Bar", csc: "CSC", napolcom: "NAPOLCOM", marina: "MARINA", caap: "CAAP" };
+const LINE = { bar: "BAR EXAMINATION PASSER", csc: "CIVIL SERVICE ELIGIBLE", napolcom: "NAPOLCOM EXAMINATION PASSER", marina: "MARINA LICENSURE EXAMINATION PASSER", caap: "CAAP LICENSURE EXAMINATION PASSER" };
+const cat = r => CATS[r.category] ? r.category : "prc";
 function nameHtml(r) {
   const t = (r.title || "").trim(), n = esc(r.fullName);
   if (!t) return n;
@@ -185,6 +196,8 @@ function nameHtml(r) {
   return PREFIX.includes(key(t)) ? `${tt} ${n}` : `${n}<span class="pt">,</span> ${tt}`;
 }
 function profession(r) {
+  if (cat(r) === "bar" && key(r.title) === "atty") return "ATTORNEY-AT-LAW";
+  if (LINE[cat(r)]) return LINE[cat(r)];
   if (PROF[key(r.title)]) return PROF[key(r.title)];
   const m = (r.exam || "").match(/^(.+?)s?\s+Licensure Exam/i);
   return m ? "REGISTERED " + m[1].toUpperCase() : "";
@@ -195,7 +208,7 @@ function cert(r) {
   return `<div class="cbar"><label class="btn2" for="own_${r.id}">Use my own cut-out</label><input type="file" id="own_${r.id}" data-own="${r.id}" accept="image/png" hidden>${own.has(r.id) ? `<button class="btn2" data-unown="${r.id}">Use automatic cut-out</button>` : ""}</div>
   <div class="cwrap"><div class="cp">${WAVES}
   <img class="person" src="${c.url || r.photo}" data-head="${c.head ?? 0}" data-cx="${c.cx ?? .5}" data-ratio="${c.ratio ?? .8}" data-edge="${c.edge ?? 1}" data-keep=".9" alt="">
-  <img class="seal" src="img/cert/seal-prc-2026.png" alt="">
+  <img class="seal" src="img/cert/seal-${cat(r)}-2026.png" alt="">
   <div class="main">
    <div class="logos"><img src="img/cert/municipal.png" alt=""><img src="img/cert/sb.png" alt=""><img src="img/cert/sk-fed.png" alt=""></div>
    <div class="hdr">Republic of the Philippines · Province of Leyte · Municipality of San Isidro<b>SANGGUNIANG KABATAAN MUNICIPAL FEDERATION</b></div>
@@ -345,10 +358,10 @@ $("print").onclick = () => print();
 const slug = r => (r.barangay + " - " + r.fullName).replace(/[^\w .-]+/g, "").trim();
 $("dlPhotos").onclick = async () => { for (const r of view()) { const a = document.createElement("a"); a.href = r.photo; a.download = slug(r) + ".jpg"; a.click(); await new Promise(z => setTimeout(z, 400)); } };
 $("dlCsv").onclick = () => {
-  const cols = ["fullName","title","barangay","exam","course","rank"];
+  const cols = ["fullName","title","category","barangay","exam","course","rank"];
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
-  const csv = [cols.join(","), ...view().map(r => cols.map(c => q(r[c])).join(","))].join("\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = `PRC Passers 2026${pick === "All" ? "" : " - " + pick}.csv`; a.click();
+  const csv = [cols.join(","), ...view().map(r => cols.map(c => q(c === "category" ? CATS[cat(r)] : r[c])).join(","))].join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = `Exam Passers 2026${pick === "All" ? "" : " - " + pick}.csv`; a.click();
 };
 </script>
 </body>
