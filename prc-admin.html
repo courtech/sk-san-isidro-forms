@@ -67,7 +67,14 @@
 .row .t{flex:1;min-width:0}.row b{display:block}.row span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45}
 .row .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .msg{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
-dialog{border:0;border-radius:16px;padding:22px;width:min(520px,92vw)}
+dialog{border:0;border-radius:16px;padding:22px;width:min(1180px,96vw);max-height:94vh}
+.ed{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
+.ed .f h3{margin:0;font-family:Sora}
+.ed>*{min-width:0}
+.ed .pvw{position:sticky;top:0;background:var(--bg);border-radius:12px;padding:12px;overflow:hidden}
+.ed .pvw small{display:block;color:var(--muted);font-size:12.5px;margin:0 0 8px}
+.ed .pvw .cwrap{zoom:var(--ez,.6);margin:0}
+@media(max-width:860px){.ed{grid-template-columns:1fr}.ed .pvw{position:static;order:-1}}
 dialog::backdrop{background:rgba(17,26,51,.45)}
 dialog label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 dialog input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px}
@@ -149,7 +156,6 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
 
  <div id="certs">
   <div class="bar"><button class="btn2" id="back">← Back to list</button><button class="btn2 p" id="dlAll">Download PDF</button><button class="btn2" id="print">Print</button><b id="certWho"></b><span class="count">Print on A4, landscape. In the print window, turn on "Background graphics".</span></div>
-  <div class="brgyf" id="brgyf2" role="group" aria-label="Show barangay"></div>
   <div class="tools">
    <div class="r"><b>Your e-signature</b><span id="sigMe"></span><label class="btn2" for="fMe">Choose image</label><input type="file" id="fMe" accept="image/*" hidden><button class="btn2" data-clr="sigMe">Remove</button></div>
    <div class="r"><b>Mayor's e-signature</b><span id="sigMayor"></span><label class="btn2" for="fMayor">Choose image</label><input type="file" id="fMayor" accept="image/*" hidden><button class="btn2" data-clr="sigMayor">Remove</button></div>
@@ -160,8 +166,8 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
  </div>
 </main>
 
-<dialog id="dlg"><form method="dialog" id="ef">
- <h3 style="margin:0;font-family:Sora">Fix details</h3>
+<dialog id="dlg"><form method="dialog" id="ef"><div class="ed"><div class="f">
+ <h3>Edit details</h3>
  <label for="e_fullName">Full name</label><input id="e_fullName" maxlength="80">
  <label for="e_title">Title</label><input id="e_title" maxlength="20">
  <label id="e_catL">Type of exam</label><div class="cats" id="e_cat" role="radiogroup" aria-labelledby="e_catL"></div>
@@ -169,6 +175,7 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
  <label for="e_course">Course</label><input id="e_course" maxlength="120">
  <label for="e_rank">Rank</label><input id="e_rank" maxlength="40">
  <div class="bar"><button class="btn2" value="cancel" formnovalidate>Cancel</button><button class="btn2 p" value="save">Save</button></div>
+ </div><div class="pvw"><small id="ePrevNote">Preview. Changes show here as you type.</small><div id="ePrev"></div></div></div>
 </form></dialog>
 
 <script type="module">
@@ -200,7 +207,7 @@ onAuthStateChanged(auth, u => {
   unsub = onSnapshot(collection(db, "prcPassers2026"), s => {
     rows = s.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => a.barangay.localeCompare(b.barangay) || a.fullName.localeCompare(b.fullName));
-    draw();
+    draw(); renderCerts();
   }, e => { if (e.code === "permission-denied") { const m = u.email; signOut(auth); signInView(`${esc(m)} is not allowed to view this page.`); } else { $("out").hidden = false; $("out").textContent = "Could not load: " + e.code; } });
 });
 $("out2").onclick = () => signOut(auth);
@@ -245,12 +252,33 @@ $("list").onclick = async e => {
   if (pv) { pick = pv; draw(); return openCerts(null); }
   if (ce) return openCerts(ce);
   if (de) { const r = rows.find(x => x.id === de); if (confirm(`Delete ${shown(r)}? This cannot be undone.`)) await deleteDoc(doc(db, "prcPassers2026", de)); }
-  if (ed) { editing = rows.find(x => x.id === ed); ["fullName","title","exam","course","rank"].forEach(k => $("e_" + k).value = editing[k] || ""); eCat = cat(editing); drawCats(); $("dlg").showModal(); }
+  if (ed) openEdit(ed);
 };
+async function openEdit(id) {
+  editing = rows.find(x => x.id === id); if (!editing) return;
+  ["fullName","title","exam","course","rank"].forEach(k => $("e_" + k).value = editing[k] || ""); eCat = cat(editing); drawCats();
+  for (const k of ["sigMe", "sigMayor"]) { const v = await kget(k).catch(() => null); if (v) sigs[k] = v; }
+  $("dlg").returnValue = ""; $("dlg").showModal(); prevEdit();
+  if (!cut.has(id)) { $("ePrevNote").textContent = "Preview. Removing the photo background…";
+    const o = only; only = id; await prepare(); only = o;
+    $("ePrevNote").textContent = "Preview. Changes show here as you type."; if (editing?.id === id) prevEdit(); }
+}
+const formRow = () => { const v = k => $("e_" + k).value.trim().replace(/\s+/g, " ");
+  return { ...editing, fullName: v("fullName"), title: v("title"), exam: v("exam"), course: v("course"), rank: v("rank"), category: eCat }; };
+let prevT = 0;
+function prevEdit() { if (!editing || !$("dlg").open) return;
+  const box = $("ePrev"); box.innerHTML = certPage(formRow());
+  box.style.setProperty("--ez", (box.clientWidth / 1123).toFixed(3));
+  const pg = box.querySelector(".cp");
+  document.fonts.ready.then(() => Promise.all([...pg.querySelectorAll("img")].map(i => i.decode().catch(() => {})))).then(() => placeAll(box));
+}
+$("ef").addEventListener("input", () => { cancelAnimationFrame(prevT); prevT = requestAnimationFrame(prevEdit); });
+addEventListener("resize", () => { if ($("dlg").open) prevEdit(); });
 let eCat = "prc";
 function drawCats() { $("e_cat").innerHTML = Object.entries(CATS).map(([k, l]) => `<button type="button" data-c="${k}" role="radio" aria-checked="${k === eCat}" aria-pressed="${k === eCat}">${l}</button>`).join(""); }
-$("e_cat").onclick = e => { const c = e.target.closest("button")?.dataset.c; if (c) { eCat = c; drawCats(); } };
+$("e_cat").onclick = e => { const c = e.target.closest("button")?.dataset.c; if (c) { eCat = c; drawCats(); prevEdit(); } };
 $("dlg").addEventListener("close", async () => {
+  $("ePrev").innerHTML = "";
   if ($("dlg").returnValue !== "save" || !editing) return;
   const v = id => $(id).value.trim().replace(/\s+/g, " ");
   try { await updateDoc(doc(db, "prcPassers2026", editing.id), { fullName: v("e_fullName"), title: v("e_title"), exam: v("e_exam"), course: v("e_course"), rank: v("e_rank"), category: eCat }); }
@@ -291,9 +319,11 @@ function profession(r) {
 }
 const WAVES = `<svg class="shape" viewBox="0 0 297 210" preserveAspectRatio="none"><defs><linearGradient id="gm" x1="0" y1="0" x2="120" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a6420"/><stop offset=".25" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#b8892f"/><stop offset=".75" stop-color="#fff1c2"/><stop offset="1" stop-color="#9a7128"/></linearGradient><linearGradient id="gm2" x1="120" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a6420"/><stop offset=".25" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#b8892f"/><stop offset=".75" stop-color="#fff1c2"/><stop offset="1" stop-color="#9a7128"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b2e35"/><stop offset=".5" stop-color="#17191e"/><stop offset="1" stop-color="#2b2e35"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="butt" fill="none"><path d="M 86.00 -10.00 L 61.85 21.39 Q 46.00 42.00 62.44 62.15 L 89.04 94.75 Q 108.00 118.00 93.60 144.32 L 50.00 224.00 L -20 222 L -20 -10 Z" fill="url(#gm2)" stroke="none"/><path d="M 65.00 -10.00 L 40.85 21.39 Q 25.00 42.00 41.44 62.15 L 68.04 94.75 Q 87.00 118.00 72.60 144.32 L 29.00 224.00" stroke="url(#dk)" stroke-width="26"/><path d="M 83.00 -10.00 L 58.85 21.39 Q 43.00 42.00 59.44 62.15 L 86.04 94.75 Q 105.00 118.00 90.60 144.32 L 47.00 224.00" stroke="#f1ece2" stroke-width="1"/><path d="M 92.00 -10.00 L 67.85 21.39 Q 52.00 42.00 68.44 62.15 L 95.04 94.75 Q 114.00 118.00 99.60 144.32 L 56.00 224.00" stroke="url(#gm)" stroke-width="12"/><path d="M 101.00 -10.00 L 76.85 21.39 Q 61.00 42.00 77.44 62.15 L 104.04 94.75 Q 123.00 118.00 108.60 144.32 L 65.00 224.00" stroke="#121418" stroke-width="6"/><path d="M 107.00 -10.00 L 82.85 21.39 Q 67.00 42.00 83.44 62.15 L 110.04 94.75 Q 129.00 118.00 114.60 144.32 L 71.00 224.00" stroke="#f1ece2" stroke-width="3.2"/></g></svg>`;
 function cert(r) {
+  return `<div class="cbar"><button class="btn2" data-ed="${r.id}">Edit</button><button class="btn2 p" data-dl="${r.id}">Download PDF</button><label class="btn2" for="own_${r.id}">Use my own cut-out</label><input type="file" id="own_${r.id}" data-own="${r.id}" accept="image/png" hidden>${own.has(r.id) ? `<button class="btn2" data-unown="${r.id}">Use automatic cut-out</button>` : ""}</div>${certPage(r)}`;
+}
+function certPage(r) {
   const rk = rankText(r.rank), c = cut.get(r.id) || {};
-  return `<div class="cbar"><button class="btn2 p" data-dl="${r.id}">Download PDF</button><label class="btn2" for="own_${r.id}">Use my own cut-out</label><input type="file" id="own_${r.id}" data-own="${r.id}" accept="image/png" hidden>${own.has(r.id) ? `<button class="btn2" data-unown="${r.id}">Use automatic cut-out</button>` : ""}</div>
-  <div class="cwrap"><div class="cp" data-id="${r.id}">${WAVES}
+  return `<div class="cwrap"><div class="cp" data-id="${r.id}">${WAVES}
   <img class="person" src="${c.url || r.photo}" data-head="${c.head ?? 0}" data-cx="${c.cx ?? .5}" data-ratio="${c.ratio ?? .8}" data-edge="${c.edge ?? 1}" data-keep=".9" alt="">
   <img class="seal" src="img/cert/seal-${cat(r)}-2026.png" alt="">
   <div class="main">
@@ -315,11 +345,11 @@ function cert(r) {
 }
 
 /* ---- photo placement: head lines up with the top of CERTIFICATE; seal + curved cut hide the photo's straight edge ---- */
-function placeAll() {
-  document.querySelectorAll(".cp .name").forEach(n => { n.style.fontSize = ""; let f = parseFloat(getComputedStyle(n).fontSize);
+function placeAll(root = $("certList")) {
+  root.querySelectorAll(".cp .name").forEach(n => { n.style.fontSize = ""; let f = parseFloat(getComputedStyle(n).fontSize);
     while (n.scrollWidth > n.clientWidth && f > 20) { f -= 1; n.style.fontSize = f + "px"; } });
   const MM = 96 / 25.4;
-  document.querySelectorAll(".cp").forEach(pg => {
+  root.querySelectorAll(".cp").forEach(pg => {
     const img = pg.querySelector(".person"), h1 = pg.querySelector("h1"), seal = pg.querySelector(".seal");
     const pr = pg.getBoundingClientRect(), k = pr.width / (297 * MM);           // k = screen zoom
     const fs = parseFloat(getComputedStyle(h1).fontSize);
@@ -432,10 +462,8 @@ function renderCerts() {
   const list = certRows();
   $("certWho").textContent = only && list[0] ? shown(list[0]) : `${pick === "All" ? "All barangays" : pick} · ${list.length} certificate${list.length === 1 ? "" : "s"}`;
   $("dlAll").textContent = list.length > 1 ? `Download all ${list.length} as PDF` : "Download PDF";
-  const by = {}; rows.forEach(r => by[r.barangay] = (by[r.barangay] || 0) + 1);
-  $("brgyf2").innerHTML = [["All", rows.length], ...Object.entries(by)].map(([b, n]) => `<button type="button" data-b="${esc(b)}" aria-pressed="${!only && b === pick}">${b === "All" ? "All barangays" : esc(b)}<i>${n}</i></button>`).join("");
   $("certList").innerHTML = list.map(cert).join(""); fit();
-  return document.fonts.ready.then(() => Promise.all([...document.querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(placeAll);
+  return document.fonts.ready.then(() => Promise.all([...$("certList").querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(() => placeAll());
 }
 $("certList").onchange = async e => {
   const id = e.target.dataset.own, f = e.target.files && e.target.files[0]; if (!id || !f) return;
@@ -443,8 +471,8 @@ $("certList").onchange = async e => {
   if (!m) return alert("That image has no transparent background. Use a PNG cut-out.");
   await kset("own_" + id, url); own.add(id); cut.set(id, m); renderCerts();
 };
-$("brgyf2").onclick = async e => { const b = e.target.closest("button")?.dataset.b; if (!b) return; pick = b; draw(); only = null; await prepare(); renderCerts(); };
 $("certList").onclick = async e => {
+  if (e.target.dataset.ed) return openEdit(e.target.dataset.ed);
   const dl = e.target.dataset.dl; if (dl) { const r = rows.find(x => x.id === dl); return savePdf([dl], slug(r) + " - Certificate.pdf"); }
   const id = e.target.dataset.unown; if (!id) return;
   await kdel("own_" + id); own.delete(id); cut.delete(id); await prepare(); renderCerts();
@@ -469,7 +497,7 @@ async function savePdf(ids, name) {
     const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
     for (let i = 0; i < ids.length; i++) {
       $("prog").textContent = `Making the PDF… ${i + 1} of ${ids.length}`;
-      const el = document.querySelector(`.cp[data-id="${ids[i]}"]`);
+      const el = $("certList").querySelector(`.cp[data-id="${ids[i]}"]`);
       const jpg = await h2i.toJpeg(el, { quality: 0.92, pixelRatio: 3508 / 1123, width: 1123, height: 794, skipFonts: true, backgroundColor: "#16181d" });
       if (i) pdf.addPage(); pdf.addImage(jpg, "JPEG", 0, 0, 297, 210, undefined, "FAST");
     }
