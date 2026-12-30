@@ -260,6 +260,14 @@ function issues() {
     const keep = [...g].sort((a, b) => score(b) - score(a))[0];
     g.filter(r => r !== keep).forEach(r => out.push({ id: r.id, auto: "del", msg: `${esc(shown(keep))} (${esc(r.barangay)}) was sent ${g.length} times. Remove the extra copy.` }));
   });
+  // Looser check: same first + last name in the same barangay and exam type, even if the exam or middle name was typed differently.
+  const done = new Set(out.map(f => f.id)), loose = {};
+  const lk = r => { const w = nk((r.fullName || "").replace(/,.*$/, "").replace(/^engr\.?\s+/i, "")).split(" ").filter(x => x.length > 1 && !/^(jr|sr|ii|iii|iv)$/.test(x)); return w.length ? w[0] + " " + w[w.length - 1] + "|" + r.barangay + "|" + cat(r) : ""; };
+  rows.filter(r => !done.has(r.id)).forEach(r => { const k = lk(r); if (k) (loose[k] = loose[k] || []).push(r); });
+  Object.values(loose).filter(g => g.length > 1).forEach(g => {
+    const [first, ...rest] = [...g].sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0));
+    rest.forEach(r => out.push({ id: r.id, dup: 1, msg: `${esc(shown(r))} (${esc(r.barangay)}) looks like a second copy of ${esc(shown(first))}. Check both, then delete the extra one.` }));
+  });
   rows.forEach(r => {
     const ch = {}, name = (r.fullName || "").trim();
     const m = name.match(/,\s*(REE|LPT|RCrim|RAgr|RN|CPA|Engr\.?|RFP|RCHT|ME|CE)\s*$/i);
@@ -287,11 +295,13 @@ function drawFix() {
   $("fix").hidden = !FIX.length;
   if (!FIX.length) return;
   $("fix").innerHTML = `<div class="h"><b>Needs fixing (${FIX.length})</b>${auto ? `<button type="button" class="btn2 p" data-fixall="1">Fix ${auto} automatically</button>` : ""}</div>
-   <ul>${FIX.map((f, i) => `<li>${f.msg}${f.auto ? "" : `<button type="button" class="lnk" data-fe="${f.id}">Fix details</button>`}</li>`).join("")}</ul>`;
+   <ul>${FIX.map((f, i) => `<li>${f.msg}${f.auto ? "" : f.dup ? `<button type="button" class="lnk" data-fc="${f.id}">See certificate</button> <button type="button" class="lnk" data-fd="${f.id}">Delete this copy</button>` : `<button type="button" class="lnk" data-fe="${f.id}">Fix details</button>`}</li>`).join("")}</ul>`;
 }
 $("fix").onclick = async e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.fe) return openEdit(t.dataset.fe);
+  if (t.dataset.fc) return document.querySelector(`#list [data-cert="${t.dataset.fc}"]`)?.click();
+  if (t.dataset.fd) { const r = rows.find(x => x.id === t.dataset.fd); if (r && confirm(`Delete this copy of ${properName(r.fullName)}?`)) deleteDoc(doc(db, "prcPassers2026", r.id)).catch(x => alert("Could not delete: " + x.code)); return; }
   if (!t.dataset.fixall) return;
   const todo = FIX.filter(f => f.auto);
   if (!confirm(`Fix ${todo.length} item${todo.length === 1 ? "" : "s"}? Extra copies are deleted and typos corrected.`)) return;
