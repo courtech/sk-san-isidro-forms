@@ -23,6 +23,10 @@
 .brgyf button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .brgyf button:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
 .brgyf i{font-style:normal;opacity:.7;margin-left:5px}
+.fix{background:#fff8e6;border:1.5px solid #ecd28c;border-radius:14px;padding:14px 16px;margin:0 0 16px;display:grid;gap:8px}
+.fix .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fix .h b{font-size:15px}.fix .h .btn2{margin-left:auto}
+.fix ul{margin:0;padding:0 0 0 18px;display:grid;gap:5px;font-size:14px;line-height:1.45}.fix li .lnk{margin-left:6px}
+.fix .ok{color:#2e7d32;font-size:14px}
 .gh{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 -2px}
 .gh i{font-style:normal;font-weight:600;opacity:.7;margin-left:6px}
 .gh .pv{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;padding:5px 11px;border-radius:8px;border:1.5px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
@@ -150,6 +154,7 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
      <button role="menuitem" id="dlPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Certificates (PDF)</button>
      <button role="menuitem" id="dlCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>List (CSV)</button>
     </div></div></div>
+  <div class="fix" id="fix" hidden></div>
   <div class="list" id="list"></div>
   <p class="so"><button class="lnk" id="out2">Sign out</button></p>
  </div>
@@ -221,6 +226,7 @@ function draw() {
   const v = view(), plural = n => `${n} passer${n === 1 ? "" : "s"}`, per = {};
   v.forEach(r => per[r.barangay] = (per[r.barangay] || 0) + 1);
   $("dN").textContent = `${plural(v.length)} shown`;
+  drawFix();
   let last = "";
   $("list").innerHTML = !rows.length ? `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`
     : !v.length ? `<div class="msg">No one matches your search or filter. <button class="lnk" data-clear="1">Show everyone</button></div>`
@@ -229,6 +235,52 @@ function draw() {
     <span>${[r.course && esc(r.course), r.createdAt && "Sent " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ")}</span></div>
     <div class="a"><button class="ic" data-cert="${r.id}" aria-label="See certificate of ${esc(shown(r))}" title="See certificate">${IC.eye}</button><button class="ic" data-e="${r.id}" aria-label="Fix ${esc(shown(r))}" title="Fix details">${IC.pen}</button><button class="ic r" data-d="${r.id}" aria-label="Delete ${esc(shown(r))}" title="Delete">${IC.bin}</button></div></div>`).join("");
 }
+/* ---- Fix list: finds duplicates and typos; auto-fixes what is safe ---- */
+const nk = s => properName(s || "").toLowerCase().replace(/[^a-zñ ]/g, "").replace(/\s+/g, " ").trim();
+function issues() {
+  const out = [], groups = {};
+  rows.forEach(r => { const k = nk(r.fullName) + "|" + r.barangay + "|" + (r.exam || "").toLowerCase().trim(); (groups[k] = groups[k] || []).push(r); });
+  const score = r => (r.fullName === r.fullName.toUpperCase() ? 0 : 1000) + (r.course || "").length;
+  Object.values(groups).filter(g => g.length > 1).forEach(g => {
+    const keep = [...g].sort((a, b) => score(b) - score(a))[0];
+    g.filter(r => r !== keep).forEach(r => out.push({ id: r.id, auto: "del", msg: `${esc(shown(keep))} (${esc(r.barangay)}) was sent ${g.length} times. Remove the extra copy.` }));
+  });
+  rows.forEach(r => {
+    const ch = {}, name = (r.fullName || "").trim();
+    const m = name.match(/,\s*(REE|LPT|RCrim|RAgr|RN|CPA|Engr\.?|RFP|RCHT|ME|CE)\s*$/i);
+    if (m) ch.fullName = name.slice(0, m.index).trim();
+    if (/^Engr\.?\s/i.test(name)) ch.fullName = (ch.fullName || name).replace(/^Engr\.?\s+/i, "");
+    if (/\bBachelor or\b/i.test(r.course || "")) ch.course = r.course.replace(/\bBachelor or\b/i, "Bachelor of");
+    if (Object.keys(ch).length) out.push({ id: r.id, auto: "upd", ch, msg: `${esc(shown(r))}: ${Object.entries(ch).map(([k, v]) => `${k === "fullName" ? "name" : k} → “${esc(v)}”`).join(", ")}` });
+    const ex = (r.exam || "").toLowerCase(), co = (r.course || "").toLowerCase();
+    if (ex.includes("elementary") && /secondary|bsed|bsed\b/.test(co)) out.push({ id: r.id, msg: `${esc(shown(r))}: exam says Elementary but course is Secondary Education. Check which level.` });
+    if (ex.includes("secondary") && /elementary|beed/.test(co)) out.push({ id: r.id, msg: `${esc(shown(r))}: exam says Secondary but course is Elementary Education. Check which level.` });
+    if (cat(r) === "prc" && !(r.title || "").trim()) out.push({ id: r.id, msg: `${esc(shown(r))}: PRC passer with no title (LPT, Engr., RCrim…).` });
+  });
+  return out;
+}
+let FIX = [];
+function drawFix() {
+  FIX = issues(); const auto = FIX.filter(f => f.auto).length;
+  $("fix").hidden = !FIX.length;
+  if (!FIX.length) return;
+  $("fix").innerHTML = `<div class="h"><b>Needs fixing (${FIX.length})</b>${auto ? `<button type="button" class="btn2 p" data-fixall="1">Fix ${auto} automatically</button>` : ""}</div>
+   <ul>${FIX.map((f, i) => `<li>${f.msg}${f.auto ? "" : `<button type="button" class="lnk" data-fe="${f.id}">Fix details</button>`}</li>`).join("")}</ul>`;
+}
+$("fix").onclick = async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.fe) return openEdit(t.dataset.fe);
+  if (!t.dataset.fixall) return;
+  const todo = FIX.filter(f => f.auto);
+  if (!confirm(`Fix ${todo.length} item${todo.length === 1 ? "" : "s"}? Extra copies are deleted and typos corrected.`)) return;
+  t.disabled = true; t.textContent = "Fixing…";
+  let bad = 0;
+  for (const f of todo) {
+    try { if (f.auto === "del") await deleteDoc(doc(db, "prcPassers2026", f.id)); else await updateDoc(doc(db, "prcPassers2026", f.id), f.ch); }
+    catch (x) { console.error(x); bad++; }
+  }
+  if (bad) alert(`${bad} could not be fixed. Use Fix details on those.`);
+};
 function drawFilter() {
   const n = k => rows.filter(r => cat(r) === k).length;
   $("fMenu").innerHTML = `<small>Show exam types</small>` + Object.entries(CATS).map(([k, l]) => `<button type="button" role="menuitemcheckbox" aria-checked="${exams.has(k)}" data-x="${k}"><span class="ck">${IC.tick}</span>${l}<i>${n(k)}</i></button>`).join("")
