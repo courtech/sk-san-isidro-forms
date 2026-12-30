@@ -225,7 +225,7 @@ onAuthStateChanged(auth, u => {
   if (!u) return signInView();
   $("out").hidden = true; $("listView").hidden = false; $("hd").hidden = false;
   unsub = onSnapshot(collection(db, "prcPassers2026"), s => {
-    rows = s.docs.map(d => { const x = { id: d.id, ...d.data() }; for (const k of ["title", "rank", "course", "exam"]) if (blank(x[k])) x[k] = ""; return x; })
+    rows = s.docs.map(d => { const x = { id: d.id, ...d.data() }; for (const k of ["title", "rank", "course", "exam"]) if (blank(x[k])) x[k] = ""; x.course = fixCourse(x.course); x.exam = fixExam(x.exam); return x; })
       .sort((a, b) => a.barangay.localeCompare(b.barangay) || a.fullName.localeCompare(b.fullName));
     draw(); renderCerts(); renderPosts();
   }, e => { if (e.code === "permission-denied") { const m = u.email; signOut(auth); signInView(`${esc(m)} is not allowed to view this page.`); } else { $("out").hidden = false; $("out").textContent = "Could not load: " + e.code; } });
@@ -355,10 +355,50 @@ $("dlg").addEventListener("close", async () => {
 });
 
 const blank = s => /^\s*(n\.?\s*\/?\s*a\.?|none|nil|null|-+|\.+|0|passer|passed|not applicable|wala)?\s*$/i.test(s || "");
+/* ---- typo cleanup, applied when the list loads (the saved data is not changed) ---- */
+const SMALL = new Set(["of", "in", "and", "the", "for", "with", "major"]);
+function titleCase(s) {            // only used when a field was typed in ALL CAPS
+  return s.split(" ").map((w, i) => {
+    if (/^B[A-Z]{1,4}$/.test(w) && w !== "BSED") return w;                     // BS, BSIT, BSEE
+    const l = w.toLowerCase();
+    if (i && SMALL.has(l) && l !== "major") return l;
+    return l.replace(/(^|[-(])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+  }).join(" ");
+}
+function tidy(s) {
+  s = (s || "").replace(/\s+/g, " ").trim().replace(/\s+([,.)])/g, "$1").replace(/\(\s+/g, "(")
+    .replace(/\b(\w+)(\s+\1\b)+/gi, "$1").replace(/[.,;]+$/, "");
+  if (/[A-Z]{3}/.test(s) && s === s.toUpperCase()) s = titleCase(s);
+  return s;
+}
+function fixCourse(s) {
+  s = tidy(s);
+  if (!s) return s;
+  s = s.replace(/\bBSED\b/gi, "BSEd").replace(/^BSEd\s*-\s*/, "BSEd ")
+    .replace(/^BS of /i, "Bachelor of ").replace(/^Bachelor or /i, "Bachelor of ")
+    .replace(/\b(Education)\s*-\s*(major\s+in\s+)?/i, "$1 Major in ")
+    .replace(/\bmajor\s+in\b/gi, "Major in")
+    .replace(/\b(Engineer)$/i, "$1ing");
+  const m = s.match(/^(.*[a-z].*?)\s+([A-Z][A-Za-z]{1,6})$/);                  // "...Engineering BSEE" → "...Engineering (BSEE)"
+  if (m && /^[A-Z]{2,}[a-z]{0,2}[A-Z]*$/.test(m[2]) && !/^(II|III|IV)$/.test(m[2])) s = `${m[1]} (${m[2]})`;
+  return s;
+}
+function fixExam(s) {
+  s = tidy(s);
+  if (/^AMT CAAP Exam$/i.test(s)) return "CAAP Aircraft Maintenance Technician (AMT) Licensure Examination";
+  return s.replace(/\bExam$/i, "Examination");
+}
+function profFromExam(exam) {  // job title line from the exam name
+  if (/Professional Teachers/i.test(exam)) return "LICENSED PROFESSIONAL TEACHER";
+  let m = (exam || "").match(/^(.+?)s?\s+Licensure Exam/i) || (exam || "").match(/^Licensure Examination for (.+?)s?$/i);
+  if (!m) return "";
+  const x = m[1].replace(/\s*\([^)]*\)/g, "").replace(/^(the|a|an)\s+/i, "").trim();
+  return (/^(registered|licensed|certified)\s/i.test(x) ? x : "Registered " + x).toUpperCase();
+}
 function rankText(r) { const m = (r || "").match(/\d+/); return m ? "Top " + m[0] : ""; }
 const PREFIX = ["engr", "agr", "ar", "for", "dr", "atty"];
 const PROF = { lpt: "LICENSED PROFESSIONAL TEACHER", rn: "REGISTERED NURSE", rcrim: "REGISTERED CRIMINOLOGIST", ragr: "REGISTERED AGRICULTURIST",
-  cpa: "CERTIFIED PUBLIC ACCOUNTANT", rmt: "REGISTERED MEDICAL TECHNOLOGIST", rsw: "REGISTERED SOCIAL WORKER", rpm: "REGISTERED PSYCHOMETRICIAN", rph: "REGISTERED PHARMACIST" };
+  cpa: "CERTIFIED PUBLIC ACCOUNTANT", rmt: "REGISTERED MEDICAL TECHNOLOGIST", rsw: "REGISTERED SOCIAL WORKER", rpm: "REGISTERED PSYCHOMETRICIAN", rph: "REGISTERED PHARMACIST", rcht: "REGISTERED CHEMICAL TECHNICIAN", rfp: "REGISTERED FISHERIES PROFESSIONAL", ree: "REGISTERED ELECTRICAL ENGINEER" };
 const key = t => (t || "").toLowerCase().replace(/[^a-z]/g, "");
 const CATS = { prc: "PRC board", bar: "Bar", csc: "CSC", napolcom: "NAPOLCOM", marina: "MARINA", caap: "CAAP" };
 const LINE = { bar: "BAR EXAMINATION PASSER", csc: "CIVIL SERVICE ELIGIBLE", napolcom: "NAPOLCOM EXAMINATION PASSER", marina: "MARINA LICENSURE EXAMINATION PASSER", caap: "CAAP LICENSURE EXAMINATION PASSER" };
@@ -383,8 +423,7 @@ function profession(r) {
   if (cat(r) === "bar" && key(r.title) === "atty") return "ATTORNEY-AT-LAW";
   if (LINE[cat(r)]) return LINE[cat(r)];
   if (PROF[key(r.title)]) return PROF[key(r.title)];
-  const m = (r.exam || "").match(/^(.+?)s?\s+Licensure Exam/i);
-  return m ? "REGISTERED " + m[1].toUpperCase() : "";
+  return profFromExam(r.exam);
 }
 const WAVES = `<svg class="shape" viewBox="0 0 297 210" preserveAspectRatio="none"><defs><linearGradient id="gm" x1="0" y1="0" x2="120" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a6420"/><stop offset=".25" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#b8892f"/><stop offset=".75" stop-color="#fff1c2"/><stop offset="1" stop-color="#9a7128"/></linearGradient><linearGradient id="gm2" x1="120" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a6420"/><stop offset=".25" stop-color="#f6dc8e"/><stop offset=".5" stop-color="#b8892f"/><stop offset=".75" stop-color="#fff1c2"/><stop offset="1" stop-color="#9a7128"/></linearGradient><linearGradient id="dk" x1="0" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2b2e35"/><stop offset=".5" stop-color="#17191e"/><stop offset="1" stop-color="#2b2e35"/></linearGradient></defs><g stroke-linejoin="round" stroke-linecap="butt" fill="none"><path d="M 86.00 -10.00 L 61.85 21.39 Q 46.00 42.00 62.44 62.15 L 89.04 94.75 Q 108.00 118.00 93.60 144.32 L 50.00 224.00 L -20 222 L -20 -10 Z" fill="url(#gm2)" stroke="none"/><path d="M 65.00 -10.00 L 40.85 21.39 Q 25.00 42.00 41.44 62.15 L 68.04 94.75 Q 87.00 118.00 72.60 144.32 L 29.00 224.00" stroke="url(#dk)" stroke-width="26"/><path d="M 83.00 -10.00 L 58.85 21.39 Q 43.00 42.00 59.44 62.15 L 86.04 94.75 Q 105.00 118.00 90.60 144.32 L 47.00 224.00" stroke="#f1ece2" stroke-width="1"/><path d="M 92.00 -10.00 L 67.85 21.39 Q 52.00 42.00 68.44 62.15 L 95.04 94.75 Q 114.00 118.00 99.60 144.32 L 56.00 224.00" stroke="url(#gm)" stroke-width="12"/><path d="M 101.00 -10.00 L 76.85 21.39 Q 61.00 42.00 77.44 62.15 L 104.04 94.75 Q 123.00 118.00 108.60 144.32 L 65.00 224.00" stroke="#121418" stroke-width="6"/><path d="M 107.00 -10.00 L 82.85 21.39 Q 67.00 42.00 83.44 62.15 L 110.04 94.75 Q 129.00 118.00 114.60 144.32 L 71.00 224.00" stroke="#f1ece2" stroke-width="3.2"/></g></svg>`;
 function cert(r) {
