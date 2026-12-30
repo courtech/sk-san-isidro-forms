@@ -210,7 +210,7 @@ onAuthStateChanged(auth, u => {
   if (!u) return signInView();
   $("out").hidden = true; $("listView").hidden = false; $("hd").hidden = false;
   unsub = onSnapshot(collection(db, "prcPassers2026"), s => {
-    rows = s.docs.map(d => ({ id: d.id, ...d.data() }))
+    rows = s.docs.map(d => { const x = { id: d.id, ...d.data() }; for (const k of ["title", "rank", "course", "exam"]) if (blank(x[k])) x[k] = ""; return x; })
       .sort((a, b) => a.barangay.localeCompare(b.barangay) || a.fullName.localeCompare(b.fullName));
     draw(); renderCerts();
   }, e => { if (e.code === "permission-denied") { const m = u.email; signOut(auth); signInView(`${esc(m)} is not allowed to view this page.`); } else { $("out").hidden = false; $("out").textContent = "Could not load: " + e.code; } });
@@ -231,7 +231,7 @@ function draw() {
   $("list").innerHTML = !rows.length ? `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`
     : !v.length ? `<div class="msg">No one matches your search or filter. <button class="lnk" data-clear="1">Show everyone</button></div>`
     : v.map(r => `${r.barangay !== last ? `<div class="gh"><span>${esc(last = r.barangay)}<i>${per[r.barangay]}</i></span><button type="button" class="pv" data-pv="${esc(r.barangay)}">${IC.eye}Preview</button></div>` : ""}<div class="row"><img src="${r.photo}" alt="">
-    <div class="t"><b>${esc(shown(r))}</b><span>${CATS[cat(r)]}${r.category ? "" : " (not set)"} · ${esc(r.exam)}${r.rank ? " · <b style='display:inline;color:#b08a36'>" + esc(r.rank) + "</b>" : ""}</span>
+    <div class="t"><b>${esc(shown(r))}</b><span>${CATS[cat(r)]}${r.category ? "" : " (not set)"} · ${esc(r.exam)}${rankText(r.rank) ? " · <b style='display:inline;color:#b08a36'>" + esc(rankText(r.rank)) + "</b>" : ""}</span>
     <span>${[r.course && esc(r.course), r.createdAt && "Sent " + r.createdAt.toDate().toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })].filter(Boolean).join(" · ")}</span></div>
     <div class="a"><button class="ic" data-cert="${r.id}" aria-label="See certificate of ${esc(shown(r))}" title="See certificate">${IC.eye}</button><button class="ic" data-e="${r.id}" aria-label="Fix ${esc(shown(r))}" title="Fix details">${IC.pen}</button><button class="ic r" data-d="${r.id}" aria-label="Delete ${esc(shown(r))}" title="Delete">${IC.bin}</button></div></div>`).join("");
 }
@@ -338,7 +338,8 @@ $("dlg").addEventListener("close", async () => {
   editing = null;
 });
 
-function rankText(r) { const m = (r || "").match(/\d+/); return r ? (m ? "Top " + m[0] : r) : ""; }
+const blank = s => /^\s*(n\.?\s*\/?\s*a\.?|none|nil|null|-+|\.+|0|passer|passed|not applicable|wala)?\s*$/i.test(s || "");
+function rankText(r) { const m = (r || "").match(/\d+/); return m ? "Top " + m[0] : ""; }
 const PREFIX = ["engr", "agr", "ar", "for", "dr", "atty"];
 const PROF = { lpt: "LICENSED PROFESSIONAL TEACHER", rn: "REGISTERED NURSE", rcrim: "REGISTERED CRIMINOLOGIST", ragr: "REGISTERED AGRICULTURIST",
   cpa: "CERTIFIED PUBLIC ACCOUNTANT", rmt: "REGISTERED MEDICAL TECHNOLOGIST", rsw: "REGISTERED SOCIAL WORKER", rpm: "REGISTERED PSYCHOMETRICIAN", rph: "REGISTERED PHARMACIST" };
