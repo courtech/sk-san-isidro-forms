@@ -225,7 +225,7 @@ onAuthStateChanged(auth, u => {
   if (!u) return signInView();
   $("out").hidden = true; $("listView").hidden = false; $("hd").hidden = false;
   unsub = onSnapshot(collection(db, "prcPassers2026"), s => {
-    rows = s.docs.map(d => { const x = { id: d.id, ...d.data() }; for (const k of ["title", "rank", "course", "exam"]) if (blank(x[k])) x[k] = ""; x.course = fixCourse(x.course); x.exam = fixExam(x.exam); return x; })
+    rows = s.docs.map(d => { const x = { id: d.id, ...d.data() }; x._raw = { ...x }; for (const k of ["title", "rank", "course", "exam"]) if (blank(x[k])) x[k] = ""; x.course = fixCourse(x.course); x.exam = fixExam(x.exam); return x; })
       .sort((a, b) => a.barangay.localeCompare(b.barangay) || a.fullName.localeCompare(b.fullName));
     draw(); renderCerts(); renderPosts();
   }, e => { if (e.code === "permission-denied") { const m = u.email; signOut(auth); signInView(`${esc(m)} is not allowed to view this page.`); } else { $("out").hidden = false; $("out").textContent = "Could not load: " + e.code; } });
@@ -265,8 +265,15 @@ function issues() {
     const m = name.match(/,\s*(REE|LPT|RCrim|RAgr|RN|CPA|Engr\.?|RFP|RCHT|ME|CE)\s*$/i);
     if (m) ch.fullName = name.slice(0, m.index).trim();
     if (/^Engr\.?\s/i.test(name)) ch.fullName = (ch.fullName || name).replace(/^Engr\.?\s+/i, "");
-    if (/\bBachelor or\b/i.test(r.course || "")) ch.course = r.course.replace(/\bBachelor or\b/i, "Bachelor of");
-    if (Object.keys(ch).length) out.push({ id: r.id, auto: "upd", ch, msg: `${esc(shown(r))}: ${Object.entries(ch).map(([k, v]) => `${k === "fullName" ? "name" : k} → “${esc(v)}”`).join(", ")}` });
+    const nm = properName(ch.fullName || name);
+    if (nm !== (r._raw.fullName || "") && nm.length >= 3 && nm.length <= 80) ch.fullName = nm;
+    const LIM = { title: 20, rank: 40, course: 120, exam: 150 };
+    for (const k of ["title", "rank", "course", "exam"]) {
+      const was = r._raw[k] ?? "", now = r[k] ?? "";
+      if (now !== was && now.length <= LIM[k] && (k !== "exam" || now.length >= 3)) ch[k] = now;
+    }
+    const lbl = { fullName: "name", title: "title", rank: "rank", course: "course", exam: "exam" };
+    if (Object.keys(ch).length) out.push({ id: r.id, auto: "upd", ch, msg: `${esc(shown(r))}: ${Object.entries(ch).map(([k, v]) => `${lbl[k]} → ${v ? `“${esc(v)}”` : "(blank)"}`).join(", ")}` });
     const ex = (r.exam || "").toLowerCase(), co = (r.course || "").toLowerCase();
     if (ex.includes("elementary") && /secondary|bsed|bsed\b/.test(co)) out.push({ id: r.id, msg: `${esc(shown(r))}: exam says Elementary but course is Secondary Education. Check which level.` });
     if (ex.includes("secondary") && /elementary|beed/.test(co)) out.push({ id: r.id, msg: `${esc(shown(r))}: exam says Secondary but course is Elementary Education. Check which level.` });
