@@ -23,6 +23,13 @@
 .brgyf button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .brgyf button:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
 .brgyf i{font-style:normal;opacity:.7;margin-left:5px}
+.whenf{display:inline-flex;max-width:100%;gap:3px;margin:0 0 16px;padding:4px;border-radius:12px;background:#fff;border:1.5px solid var(--line)}
+.whenf button{font:inherit;font-size:14.5px;font-weight:600;padding:8px 14px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer;white-space:nowrap}
+.whenf button:hover{background:var(--bg)}
+.whenf button[aria-pressed=true]{background:var(--blue);color:#fff}
+.whenf button:focus-visible{outline:3px solid #f7c41b;outline-offset:2px}
+.whenf i{font-style:normal;opacity:.7;margin-left:6px}
+@media(max-width:480px){.whenf{display:flex}.whenf button{flex:1 1 auto;font-size:13px;padding:9px 6px}.whenf i{margin-left:4px}}
 .fix{background:#fff8e6;border:1.5px solid #ecd28c;border-radius:14px;padding:14px 16px;margin:0 0 16px;display:grid;gap:8px}
 .fix[hidden]{display:none}
 .fix .h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.fix .h b{font-size:15px}.fix .h .btn2{margin-left:auto}
@@ -154,6 +161,7 @@ dialog .bar{margin:18px 0 0;justify-content:flex-end}
  <div id="out" class="msg">Loading…</div>
 
  <div id="listView" hidden>
+  <div class="whenf" id="whenf" role="group" aria-label="Show by time sent"></div>
   <div class="prow"><div class="brgyf" id="brgyf" role="group" aria-label="Show barangay"></div>
    <div class="pop"><button class="btn2 ib sq" id="dBtn" aria-haspopup="true" aria-expanded="false" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></button>
     <div class="menu" id="dMenu" role="menu" hidden><small id="dN"></small>
@@ -206,7 +214,13 @@ const auth = getAuth(app), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let rows = [], unsub = null, editing = null, pick = "All", q = "", exams = new Set();
-const match = r => (!exams.size || exams.has(cat(r))) && (!q || [properName(r.fullName), r.title, r.exam, r.course, r.barangay, r.rank].join(" ").toLowerCase().includes(q));
+// certificates were printed at noon on Dec 31, 2026 (Philippine time): "new" = sent from then on
+const NOON = Date.parse("2026-12-31T12:00:00+08:00"), WHEN = { all: "All", old: "Before 12 PM", new: "12 PM to now" };
+let when = "all";
+const sentIn = (r, w) => w === "all" || ((r.createdAt?.toMillis?.() || 0) >= NOON) === (w === "new");
+const where = () => (pick === "All" ? "All barangays" : pick) + (when === "all" ? "" : " · " + WHEN[when]);
+const match = r => sentIn(r, when) && found(r);
+const found = r => (!exams.size || exams.has(cat(r))) && (!q || [properName(r.fullName), r.title, r.exam, r.course, r.barangay, r.rank].join(" ").toLowerCase().includes(q));
 const view = () => rows.filter(r => match(r) && (pick === "All" || r.barangay === pick));
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = { eye: svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
@@ -237,6 +251,8 @@ function draw() {
   const by = {}, base = rows.filter(match);
   rows.forEach(r => by[r.barangay] = 0); base.forEach(r => by[r.barangay]++);
   if (pick !== "All" && !(pick in by)) pick = "All";
+  if (when !== "all") for (const b in by) if (!by[b] && b !== pick) delete by[b];
+  $("whenf").innerHTML = Object.entries(WHEN).map(([w, l]) => `<button type="button" data-w="${w}" aria-pressed="${w === when}">${l}<i>${rows.filter(r => found(r) && sentIn(r, w)).length}</i></button>`).join("");
   $("brgyf").innerHTML = [["All", base.length], ...Object.entries(by)].map(([b, n]) => `<button type="button" data-b="${esc(b)}" aria-pressed="${b === pick}">${b === "All" ? "All barangays" : esc(b)}<i>${n}</i></button>`).join("");
   const v = view(), plural = n => `${n} passer${n === 1 ? "" : "s"}`, per = {};
   v.forEach(r => per[r.barangay] = (per[r.barangay] || 0) + 1);
@@ -244,6 +260,7 @@ function draw() {
   drawFix();
   let last = "";
   $("list").innerHTML = !rows.length ? `<div class="msg">No passers yet. Share <b>skforms.web.app/prc-passers.html</b> with the SK Chairpersons.</div>`
+    : !v.length && when === "new" && !q && !exams.size && pick === "All" ? `<div class="msg">No one has sent the form since 12 PM. New ones will show here.</div>`
     : !v.length ? `<div class="msg">No one matches your search or filter. <button class="lnk" data-clear="1">Show everyone</button></div>`
     : v.map(r => `${r.barangay !== last ? `<div class="gh"><span>${esc(last = r.barangay)}<i>${per[r.barangay]}</i></span><button type="button" class="pv" data-pv="${esc(r.barangay)}">${IC.eye}Preview</button></div>` : ""}<div class="row"><img src="${r.photo}" alt="">
     <div class="t"><b>${esc(shown(r))}</b><span>${CATS[cat(r)]}${r.category ? "" : " (not set)"} · ${esc(r.exam)}${rankText(r.rank) ? " · <b style='display:inline;color:#b08a36'>" + esc(rankText(r.rank)) + "</b>" : ""}</span>
@@ -300,7 +317,7 @@ function drawFix() {
 $("fix").onclick = async e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.fe) return openEdit(t.dataset.fe);
-  if (t.dataset.fc) return document.querySelector(`#list [data-cert="${t.dataset.fc}"]`)?.click();
+  if (t.dataset.fc) return openCerts(t.dataset.fc);
   if (t.dataset.fd) { const r = rows.find(x => x.id === t.dataset.fd); if (r && confirm(`Delete this copy of ${properName(r.fullName)}?`)) deleteDoc(doc(db, "prcPassers2026", r.id)).catch(x => alert("Could not delete: " + x.code)); return; }
   if (!t.dataset.fixall) return;
   const todo = FIX.filter(f => f.auto);
@@ -329,10 +346,11 @@ for (const [b, m] of [["fBtn", "fMenu"], ["dBtn", "dMenu"]]) $(b).onclick = e =>
 document.addEventListener("click", e => { if (!e.target.closest(".menu") || e.target.closest("#dMenu button")) closeMenus(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); });
 $("brgyf").onclick = e => { const b = e.target.closest("button")?.dataset.b; if (b) { pick = b; draw(); } };
+$("whenf").onclick = e => { const w = e.target.closest("button")?.dataset.w; if (w) { when = w; pick = "All"; draw(); $("whenf").querySelector(`[data-w=${w}]`).focus(); } };
 $("list").onclick = async e => {
   const t = e.target.closest("button"); if (!t) return;
   const { e: ed, d: de, cert: ce, post: po, pv, clear } = t.dataset;
-  if (clear) { q = ""; $("q").value = ""; exams.clear(); drawFilter(); return draw(); }
+  if (clear) { q = ""; $("q").value = ""; exams.clear(); when = "all"; pick = "All"; drawFilter(); return draw(); }
   if (pv) { pick = pv; draw(); return openCerts(null); }
   if (ce) return openCerts(ce);
   if (po) return openPosts(po);
@@ -602,7 +620,7 @@ async function prepare() {
 function renderCerts() {
   if ($("certs").style.display !== "block") return;
   const list = certRows();
-  $("certWho").textContent = only && list[0] ? shown(list[0]) : `${pick === "All" ? "All barangays" : pick} · ${list.length} certificate${list.length === 1 ? "" : "s"}`;
+  $("certWho").textContent = only && list[0] ? shown(list[0]) : `${where()} · ${list.length} certificate${list.length === 1 ? "" : "s"}`;
   $("dlAll").textContent = list.length > 1 ? `Download all ${list.length} as PDF` : "Download PDF";
   $("certList").innerHTML = list.map(cert).join(""); fit();
   return document.fonts.ready.then(() => Promise.all([...$("certList").querySelectorAll(".cp img")].map(i => i.decode().catch(() => {})))).then(() => placeAll());
@@ -648,7 +666,7 @@ async function savePdf(ids, name) {
   $("prog").hidden = true; btns.forEach(b => b.disabled = false);
 }
 $("dlAll").onclick = () => { const list = certRows(); if (!list.length) return;
-  savePdf(list.map(r => r.id), only ? slug(list[0]) + " - Certificate.pdf" : `Certificates - ${pick === "All" ? "All barangays" : pick}.pdf`); };
+  savePdf(list.map(r => r.id), only ? slug(list[0]) + " - Certificate.pdf" : `Certificates - ${where().replace(" · ", " - ")}.pdf`); };
 const slug = r => (r.barangay + " - " + properName(r.fullName)).replace(/[^\w .-]+/g, "").trim();
 $("dlPhotos").onclick = async () => { for (const r of view()) { const a = document.createElement("a"); a.href = r.photo; a.download = slug(r) + ".jpg"; a.click(); await new Promise(z => setTimeout(z, 400)); } };
 $("dlPdf").onclick = async () => { if (!view().length) return alert("No one is shown."); only = null; await openCerts(null); $("dlAll").click(); };
@@ -692,7 +710,7 @@ async function postPic(r) {
 async function renderPosts() {
   if ($("posts").style.display !== "block") return;
   const run = ++postRun, list = postRows();
-  $("pWho").textContent = onlyPost && list[0] ? shown(list[0]) : `${pick === "All" ? "All barangays" : pick} · ${list.length} post${list.length === 1 ? "" : "s"}`;
+  $("pWho").textContent = onlyPost && list[0] ? shown(list[0]) : `${where()} · ${list.length} post${list.length === 1 ? "" : "s"}`;
   $("pAll").hidden = list.length < 2; $("pAll").disabled = true; $("pAll").textContent = "Making the pictures…";
   postPics.forEach(p => URL.revokeObjectURL(p.url)); postPics.clear();
   $("pList").innerHTML = list.map(r => `<div class="pcard" data-id="${r.id}"><div class="im"></div><p>${esc(postCaption(r))}</p><div class="bar"><button class="btn2 p" data-save="${r.id}" disabled>${phone ? "Save or share" : "Download image"}</button><button class="btn2" data-copy="${r.id}">Copy caption</button></div></div>`).join("");
@@ -724,7 +742,7 @@ $("dlCsv").onclick = () => {
   const cols = ["fullName","title","category","barangay","exam","course","rank"];
   const q = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
   const csv = [cols.join(","), ...view().map(r => cols.map(c => q(c === "category" ? CATS[cat(r)] : r[c])).join(","))].join("\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = `Exam Passers 2026${pick === "All" ? "" : " - " + pick}.csv`; a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = `Exam Passers 2026${pick === "All" ? "" : " - " + pick}${when === "all" ? "" : " - " + WHEN[when]}.csv`; a.click();
 };
 </script>
 </body>
