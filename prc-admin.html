@@ -721,41 +721,63 @@ $("dlPdf").onclick = async () => { if (!view().length) return alert("No one is s
 // one tap: every certificate sent from 4 PM on, saved as PRINT NI.pdf
 $("dlNew").onclick = () => { if (!rows.some(r => sentIn(r, "late"))) return alert("No one has sent the form since 4 PM.");
   when = "late"; pick = "All"; q = ""; $("q").value = ""; exams.clear(); drawFilter(); draw(); return $("dlPdf").onclick(); };
-/* ---- Facebook posts: one simple 1080 x 1350 picture and a caption per passer, drawn here in the browser ---- */
+/* ---- Facebook posts: one black and gold 1080 x 1350 picture and a caption per passer, drawn here in the browser ---- */
 let onlyPost = null, postRun = 0;
 const postRows = () => onlyPost ? rows.filter(r => r.id === onlyPost) : view(), postPics = new Map();
 const postName = r => { const t = (r.title || "").trim(), n = properName(r.fullName); return !t ? n : PREFIX.includes(key(t)) ? `${t} ${n}` : `${n}, ${t}`; };
 const postCaption = r => { const n = postName(r), rk = rankText(r.rank), ex = (r.exam || "").trim();
   return `Congratulations, ${n}!\n\nYou passed the ${/20\d\d/.test(ex) ? "" : "2026 "}${ex}${/exam/i.test(ex) ? "" : " examination"}${rk ? ` and placed ${rk} in the nation` : ""}. Barangay ${r.barangay} and the whole municipality of San Isidro are proud of you!\n\nFrom the SK Municipal Federation of San Isidro, Leyte\n\n#BidaKabataan2027 #TalentsAndTriumphs #SKSanIsidro`; };
 let postLogos = null;
+// Design C: black and gold, photo in a gold arch, matches the certificates and LED slides
 async function postPic(r) {
   postLogos ||= Promise.all(["img/cert/municipal.png", "img/cert/sk-fed.png"].map(loadImg));
-  const [[mun, sk], ph] = await Promise.all([postLogos, loadImg(r.photo), document.fonts.load("800 60px Sora"), document.fonts.load("500 28px Inter"), document.fonts.load("700 28px Inter")]);
+  const [[mun, sk], ph, seal] = await Promise.all([postLogos, loadImg(r.photo), loadImg(`img/cert/seal-${cat(r)}-2026.png`).catch(() => null),
+    document.fonts.load('700 60px "Bodoni Moda"'), document.fonts.load('400 60px "Great Vibes"'), document.fonts.load("600 28px Inter"), document.fonts.load("700 28px Inter")]);
   const W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
-  const x = c.getContext("2d"), GOLD = "#f3cf6a", name = postName(r), rk = rankText(r.rank);
-  const font = (w, s, f) => x.font = `${w} ${s}px ${f}, Arial, sans-serif`;
-  const wrap = (t, max = 940) => { const out = []; let l = ""; for (const w of t.split(" ")) { const n = l ? l + " " + w : w; if (x.measureText(n).width > max && l) { out.push(l); l = w; } else l = n; } out.push(l); return out; };
-  // biggest size that fits in the allowed number of lines
-  const block = (t, w, f, max, min, lines, color, gap) => { let s = max, L; do { font(w, s, f); L = wrap(t); if (L.length <= lines && L.every(l => x.measureText(l).width <= 940)) break; s -= 2; } while (s > min);
-    font(w, s, f); for (let m = 920; L.length > 1 && m > 300; m -= 20) { const t2 = wrap(t, m); if (t2.length > L.length || t2.some(l => x.measureText(l).width > m)) break; L = t2; }   // even line lengths
-    return { L, s, w, f, color, gap }; };
-  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#15307f"); g.addColorStop(1, "#0a1740"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  // logos + office name, centred together
-  x.textBaseline = "alphabetic"; x.textAlign = "left"; font(700, 25, "Inter");
-  const a = "SK MUNICIPAL FEDERATION", b = "SAN ISIDRO, LEYTE", tw = x.measureText(a).width, lx = (W - (88 * 2 + 14 + 20 + tw)) / 2;
-  x.drawImage(mun, lx, 48, 88, 88); x.drawImage(sk, lx + 102, 48, 88, 88);
-  x.fillStyle = "#fff"; x.fillText(a, lx + 210, 88); x.fillText(b, lx + 210, 120);
-  x.textAlign = "center"; x.fillStyle = GOLD; font(800, 84, "Sora"); x.fillText("CONGRATULATIONS", W / 2, 238, 960);
-  // photo, cropped to the frame with the face kept in view
-  const pw = 600, phh = 680, px = (W - pw) / 2, py = 280, k = Math.max(pw / ph.width, phh / ph.height), sw = pw / k, sh = phh / k;
-  x.drawImage(ph, (ph.width - sw) / 2, (ph.height - sh) * .2, sw, sh, px, py, pw, phh);
-  x.strokeStyle = GOLD; x.lineWidth = 6; x.strokeRect(px, py, pw, phh);
-  if (rk) { font(800, 40, "Sora"); const bw = x.measureText(rk.toUpperCase()).width + 72; x.fillStyle = GOLD; x.fillRect((W - bw) / 2, py + phh - 36, bw, 72); x.fillStyle = "#0a1740"; x.fillText(rk.toUpperCase(), W / 2, py + phh + 15); }
-  // name, exam, barangay: centred in the space that is left
-  const parts = [block(name, 800, "Sora", 60, 40, 2, "#fff", 22), block(r.exam || "", 500, "Inter", 32, 24, 3, "#dbe3fa", 22), block("Barangay " + r.barangay, 700, "Inter", 34, 26, 1, GOLD, 0)];
-  const lh = p => Math.round(p.s * 1.22), tall = parts.reduce((n, p) => n + p.L.length * lh(p) + p.gap, 0), top = py + phh + (rk ? 48 : 12);
-  let y = top + Math.max(0, (H - 28 - top - tall) / 2);
-  for (const p of parts) { font(p.w, p.s, p.f); x.fillStyle = p.color; for (const l of p.L) { x.fillText(l, W / 2, y + p.s * .95); y += lh(p); } y += p.gap; }
+  const x = c.getContext("2d");
+  const SERIF = 'Didot, "Bodoni Moda", serif', SCRIPT = '"Snell Roundhand", "Great Vibes", cursive', SANS = '"Avenir Next", Inter, Arial, sans-serif';
+  const font = (w, s, f) => x.font = `${w} ${s}px ${f}`;
+  const goldFill = (top, h) => { const g = x.createLinearGradient(0, top, 0, top + h); g.addColorStop(0, "#fff1c2"); g.addColorStop(.4, "#e8c46c"); g.addColorStop(.7, "#b8892f"); g.addColorStop(1, "#f3d98f"); return g; };
+  const bandFill = () => { const g = x.createLinearGradient(0, 0, W, H); [[0, "#8a6420"], [.3, "#f6dc8e"], [.55, "#b8892f"], [.8, "#fff1c2"], [1, "#9a7128"]].forEach(([o, k]) => g.addColorStop(o, k)); return g; };
+  // text with letter spacing, centred on cx (drawn letter by letter so it works on every browser)
+  const spacedW = (t, ls) => [...t].reduce((n, ch) => n + x.measureText(ch).width + ls, 0) - ls;
+  const spaced = (t, cx, y, ls) => { let X = cx - spacedW(t, ls) / 2; x.textAlign = "left"; for (const ch of t) { x.fillText(ch, X, y); X += x.measureText(ch).width + ls; } };
+  const wrap = (t, max) => { const out = []; let l = ""; for (const w of t.split(" ")) { const n = l ? l + " " + w : w; if (x.measureText(n).width > max && l) { out.push(l); l = w; } else l = n; } out.push(l); return out; };
+  // background + the two matching corner waves
+  const bg = x.createRadialGradient(W / 2, H * .3, 0, W / 2, H * .3, H * .9); bg.addColorStop(0, "#262930"); bg.addColorStop(.6, "#16181d"); bg.addColorStop(1, "#0c0d10");
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#0a0b0e"; x.fill(new Path2D("M1080 0V150C960 110 880 50 830 0Z")); x.fill(new Path2D("M0 1350V1200C120 1240 200 1300 250 1350Z"));
+  x.fillStyle = bandFill(); x.fill(new Path2D("M1080 150V172C950 130 860 65 800 0H830C880 50 960 110 1080 150Z")); x.fill(new Path2D("M0 1200V1178C130 1220 220 1285 280 1350H250C200 1300 120 1240 0 1200Z"));
+  // logos + CONGRATULATIONS
+  x.drawImage(mun, W / 2 - 84 - 9, 56, 84, 84); x.drawImage(sk, W / 2 + 9, 56, 84, 84);
+  x.textBaseline = "alphabetic"; font(700, 66, SERIF); x.fillStyle = goldFill(172, 70); spaced("CONGRATULATIONS", W / 2, 236, 6);
+  // photo in a gold arch (face kept near the top)
+  const ax = 310, ay = 300, aw = 460, ah = 560, b = 8, arch = (X, Y, w, h) => { const p = new Path2D(), rr = w / 2; p.moveTo(X, Y + h); p.lineTo(X, Y + rr); p.arc(X + rr, Y + rr, rr, Math.PI, 0); p.lineTo(X + w, Y + h); p.closePath(); return p; };
+  const fg = x.createLinearGradient(ax, ay, ax + aw, ay + ah); [[0, "#8a6420"], [.35, "#f6dc8e"], [.6, "#b8892f"], [.85, "#fff1c2"], [1, "#9a7128"]].forEach(([o, k]) => fg.addColorStop(o, k));
+  x.fillStyle = fg; x.fill(arch(ax, ay, aw, ah));
+  const iw = aw - 2 * b, ih = ah - 2 * b, k = Math.max(iw / ph.width, ih / ph.height), sw = iw / k, sh = ih / k;
+  x.save(); x.clip(arch(ax + b, ay + b, iw, ih)); x.fillStyle = "#111"; x.fillRect(ax, ay, aw, ah);
+  x.drawImage(ph, (ph.width - sw) / 2, (ph.height - sh) * .15, sw, sh, ax + b, ay + b, iw, ih); x.restore();
+  if (seal) { x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 14; x.shadowOffsetY = 6; x.drawImage(seal, 700, 720, 170, 170); x.restore(); }
+  // name: script, with the title (LPT, Engr, ...) in the serif, shrunk to fit one line
+  const t = (r.title || "").trim(), n = properName(r.fullName), pre = t && PREFIX.includes(key(t));
+  const segs = !t ? [[n, 1]] : pre ? [[t.replace(/\.?$/, ". "), 0], [n, 1]] : [[n, 1], [", " + t, 0]];   // Engr → Engr.
+  let fs = 96; const segW = () => segs.reduce((m, [s, sc]) => { font(700, sc ? fs : fs * .5, sc ? SCRIPT : SERIF); return m + x.measureText(s).width; }, 0);
+  while (segW() > 940 && fs > 44) fs -= 2;
+  let X = W / 2 - segW() / 2, y = 995; x.textAlign = "left"; x.fillStyle = goldFill(y - fs * .85, fs);
+  for (const [s, sc] of segs) { font(700, sc ? fs : fs * .5, sc ? SCRIPT : SERIF); x.fillText(s, X, sc ? y : y - fs * .06); X += x.measureText(s).width; }
+  // profession, rule, exam, rank, barangay
+  y += 50; font(600, 25, SANS); x.fillStyle = "#e6cf8f"; let pf = profession(r), ls = 5; while (spacedW(pf, ls) > 960 && ls > 1) ls--; spaced(pf, W / 2, y, ls);
+  y += 28; const rg = x.createLinearGradient(W / 2 - 190, 0, W / 2 + 190, 0); rg.addColorStop(0, "rgba(214,176,92,0)"); rg.addColorStop(.15, "#d6b05c"); rg.addColorStop(.85, "#d6b05c"); rg.addColorStop(1, "rgba(214,176,92,0)");
+  x.fillStyle = rg; x.fillRect(W / 2 - 190, y, 380, 2);
+  font(500, 27, SANS); x.fillStyle = "#d9d3c2"; x.textAlign = "center"; y += 20;
+  let EL = wrap(r.exam || "", 820); for (let m = 800; EL.length > 1 && m > 300; m -= 20) { const t2 = wrap(r.exam || "", m); if (t2.length > EL.length) break; EL = t2; }   // even line lengths
+  for (const l of EL.slice(0, 3)) { y += 38; x.fillText(l, W / 2, y); }
+  const rk = rankText(r.rank);
+  if (rk) { y += 42; font(700, 26, SANS); x.fillStyle = "#f3d98f"; spaced(rk.toUpperCase() + " IN THE NATION", W / 2, y, 3); }
+  y += 26; font(700, 22, SANS); const bt = "BARANGAY " + (r.barangay || "").toUpperCase(), bw = spacedW(bt, 4) + 76;
+  const pg = x.createLinearGradient(W / 2 - bw / 2, 0, W / 2 + bw / 2, 0); pg.addColorStop(0, "#b8892f"); pg.addColorStop(.5, "#f3d98f"); pg.addColorStop(1, "#b8892f");
+  x.fillStyle = pg; x.fillRect(W / 2 - bw / 2, y, bw, 52); x.fillStyle = "#14161c"; spaced(bt, W / 2, y + 34, 4);
   return new Promise((ok, no) => c.toBlob(o => o ? ok(o) : no(new Error("no picture")), "image/jpeg", .93));
 }
 async function renderPosts() {
