@@ -794,7 +794,7 @@ async function renderPosts() {
       card.querySelector(".im").innerHTML = `<img src="${url}" alt="Post for ${esc(shown(r))}">`; card.querySelector("[data-save]").disabled = false;
     } catch (e) { console.error(e); if (run !== postRun) return; card.querySelector("[data-save]").textContent = "Photo did not open"; }
   }
-  $("pAll").disabled = false; $("pAll").textContent = `Download all ${postPics.size} images`;
+  $("pAll").disabled = false; $("pAll").textContent = `Download all ${postPics.size} as a folder (ZIP)`;
 }
 const phone = matchMedia("(pointer:coarse)").matches && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.jpg", { type: "image/jpeg" })] });
 const savePic = p => { const a = document.createElement("a"); a.href = p.url; a.download = p.file.name; a.click(); };
@@ -802,7 +802,44 @@ function openPosts(id) { onlyPost = id; if (!postRows().length) return alert("No
   $("listView").hidden = true; $("hd").hidden = true; $("posts").style.display = "block"; scrollTo(0, 0); return renderPosts(); }
 $("pBack").onclick = () => { postRun++; $("posts").style.display = "none"; $("listView").hidden = false; $("hd").hidden = false; };
 $("dlPosts").onclick = () => openPosts(null);
-$("pAll").onclick = async () => { for (const p of [...postPics.values()]) { savePic(p); await new Promise(z => setTimeout(z, 400)); } };
+/* One ZIP (no compression: JPEGs don't shrink) holding a folder, with a subfolder per barangay. */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function makeZip(files) { /* files: [{ name, data: Uint8Array }] */
+  const enc = new TextEncoder(), parts = [], dir = []; let off = 0;
+  const d = new Date(), dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate());
+  for (const f of files) {
+    const nm = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true);
+    h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(h, nm, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    dir.push(c, nm); off += 30 + nm.length + n;
+  }
+  const size = dir.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...dir, e], { type: "application/zip" });
+}
+$("pAll").onclick = async () => {
+  const b = $("pAll"), label = b.textContent; b.disabled = true; b.textContent = "Putting them in a folder…";
+  try {
+    const top = "Facebook Posts 2026" + (pick === "All" ? "" : " - " + pick).replace(/[^\w .-]+/g, ""), files = [], used = new Set();
+    for (const r of postRows()) { const p = postPics.get(r.id); if (!p) continue;
+      const brgy = String(r.barangay || "Other").replace(/[^\w .-]+/g, "").trim() || "Other";
+      let name = `${top}/${brgy}/${p.file.name.replace(/^.*? - (?=.* - Post\.jpg$)/, "")}`, k = 2;
+      while (used.has(name)) name = name.replace(/( \(\d+\))?\.jpg$/, ` (${k++}).jpg`); used.add(name);
+      files.push({ name, data: new Uint8Array(await p.file.arrayBuffer()) }); }
+    const zip = makeZip(files), file = new File([zip], top + ".zip", { type: "application/zip" });
+    if (phone && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (x) { if (x.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(zip); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  } catch (e) { console.error(e); alert("Could not make the folder. Try again."); }
+  finally { b.disabled = false; b.textContent = label; }
+};
 $("pList").onclick = async e => {
   const t = e.target.closest("button"); if (!t) return;
   if (t.dataset.save) { const p = postPics.get(t.dataset.save); if (!p) return;
