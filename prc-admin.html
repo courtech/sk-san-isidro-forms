@@ -802,7 +802,7 @@ function openPosts(id) { onlyPost = id; if (!postRows().length) return alert("No
   $("listView").hidden = true; $("hd").hidden = true; $("posts").style.display = "block"; scrollTo(0, 0); return renderPosts(); }
 $("pBack").onclick = () => { postRun++; $("posts").style.display = "none"; $("listView").hidden = false; $("hd").hidden = false; };
 $("dlPosts").onclick = () => openPosts(null);
-/* One ZIP (no compression: JPEGs don't shrink) holding one folder with every picture. */
+/* One ZIP (no compression: JPEGs don't shrink) holding a folder, with a subfolder per barangay. */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 function makeZip(files) { /* files: [{ name, data: Uint8Array }] */
@@ -830,7 +830,8 @@ $("pAll").onclick = async () => {
   try {
     const top = "Facebook Posts 2026" + (pick === "All" ? "" : " - " + pick).replace(/[^\w .-]+/g, ""), files = [], used = new Set();
     for (const r of postRows()) { const p = postPics.get(r.id); if (!p) continue;
-      let name = `${top}/${p.file.name}`, k = 2;
+      const brgy = String(r.barangay || "Other").replace(/[^\w .-]+/g, "").trim() || "Other";
+      let name = `${top}/${brgy}/${p.file.name.replace(/^.*? - (?=.* - Post\.jpg$)/, "")}`, k = 2;
       while (used.has(name)) name = name.replace(/( \(\d+\))?\.jpg$/, ` (${k++}).jpg`); used.add(name);
       files.push({ name, data: new Uint8Array(await p.file.arrayBuffer()) }); }
     const zip = makeZip(files), file = new File([zip], top + ".zip", { type: "application/zip" });
